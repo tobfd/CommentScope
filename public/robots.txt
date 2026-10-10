@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://comments.tobfd.de/sitemap.xml

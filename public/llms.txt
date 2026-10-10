@@ -1,0 +1,19 @@
+# CommentScope
+
+> CommentScope is a free, read-only web app that shows a person's own YouTube comments sorted by likes. It runs entirely in the browser: there is no backend, no account and no tracking.
+
+Website: https://comments.tobfd.de/
+
+## What it does
+
+- Imports the YouTube comments from a Google Takeout export (ZIP with CSV files, German or English).
+- Enriches each comment with current like and reply counts and video details via the YouTube Data API v3.
+- Lets the user sort (likes, date, replies, length, like growth), search and filter their comments, view statistics and a per-video overview, track like history and export the data as CSV or JSON.
+- The interface is in German.
+
+## How it works
+
+- Everything runs locally in the browser. The export is parsed in the browser and stored in the browser's IndexedDB; it is never uploaded to a server.
+- Data sources: the user's Google Takeout export and the public YouTube Data API v3, called directly from the browser with the user's own API key (kept in localStorage).
+- Read-only: no OAuth, no YouTube login, no write access to the YouTube account.
+- Limitations: creator hearts and pinned status are not available via the official API; comments on community posts and playlists get no live counts.
