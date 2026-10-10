@@ -114,7 +114,7 @@ Implementation notes:
 - Comment list: thumbnail, text (truncated, expandable), likes, reply count, video title, channel, date (local time, full date), type badge (comment / reply / post / playlist), status
 - Sort by likes (default, desc), date, replies, text length
 - Full-text search
-- Click → open on YouTube: video comment `https://www.youtube.com/watch?v={videoId}&lc={commentId}`, post comment `https://www.youtube.com/post/{postId}?lc={commentId}`
+- Open on YouTube via a per-row button (the row itself is not clickable, so text selection, "show more" and scrolling on phones stay undisturbed): video comment `https://www.youtube.com/watch?v={videoId}&lc={commentId}`, post comment `https://www.youtube.com/post/{postId}?lc={commentId}`, playlist comment `https://www.youtube.com/playlist?list={playlistId}` (playlist pages do not support `lc`). Thumbnail and video title link to the video/post/playlist without `lc`.
 
 ### v0.2
 - Persist everything in IndexedDB → no re-import or re-fetch on reload; "Reset data" button
@@ -165,7 +165,7 @@ Dark mode by default, responsive (usable on a phone), German UI labels are fine.
 ## 6. Architecture
 
 - **Stack:** Vite + React + TypeScript (strict)
-- **Table/list:** TanStack Table (+ TanStack Virtual if needed; 329 rows don't need virtualization yet)
+- **Table/list:** plain React list with tested sort/search functions in `src/lib/` (the list is a card layout, not a table). TanStack Table/Virtual only if filters or columns in v0.2 need it.
 - **Charts:** Recharts
 - **Parsing:** Papa Parse (CSV), JSZip (ZIP)
 - **Storage:** IndexedDB via Dexie (v0.2)
