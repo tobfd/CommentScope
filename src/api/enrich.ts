@@ -1,5 +1,6 @@
 import type { Comment, Video } from '../model/types'
 import {
+  BATCH_SIZE,
   YouTubeApiError,
   type CommentResource,
   type VideoResource,
@@ -39,6 +40,14 @@ export type EnrichResult = {
  */
 export function isApiSupported(comment: Comment): boolean {
   return comment.postId === undefined && comment.playlistId === undefined
+}
+
+/** Requests needed for a full enrichment run, see SPEC.md §3.2. */
+export function estimateQuota(comments: readonly Comment[]): number {
+  const supported = comments.filter(isApiSupported)
+  const topLevel = supported.filter((c) => !c.parentId)
+  const videos = new Set(supported.flatMap((c) => (c.videoId ? [c.videoId] : [])))
+  return [supported.length, topLevel.length, videos.size].reduce((sum, n) => sum + Math.ceil(n / BATCH_SIZE), 0)
 }
 
 export function toVideo(resource: VideoResource): Video {

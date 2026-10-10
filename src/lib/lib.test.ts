@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { testApiKey } from '../api/testKey'
 import type { Comment, Video } from '../model/types'
 import { fakeYouTubeApi, googleError } from '../test/fakeYouTubeApi'
-import { formatCompactDecimal, formatDateTime, formatDecimal, formatMonth, formatNumber, formatPercent } from './format'
+import { formatCompactDecimal, formatDateTime, formatRelative, formatDecimal, formatMonth, formatNumber, formatPercent } from './format'
 import { API_ERROR_MESSAGE } from './labels'
 import { channelUrl, commentUrl, contextUrl, hashtagUrl, safeExternalUrl } from './links'
 import { normalizeForSearch, searchComments, sortComments, textLength, type CommentView } from './sortSearch'
@@ -168,6 +168,21 @@ describe('format', () => {
     expect(formatDateTime('2026-10-09T13:13:16.407Z', 'Europe/Berlin')).toBe('09.10.2026, 15:13')
     expect(formatDateTime('2026-01-09T13:13:16.407Z', 'Europe/Berlin')).toBe('09.01.2026, 14:13')
     expect(formatMonth('2023-05-10T00:00:00.000Z', 'Europe/Berlin')).toBe('Mai 2023')
+  })
+})
+
+describe('formatRelative', () => {
+  const now = new Date('2026-10-10T12:00:00.000Z')
+  it.each([
+    ['2026-10-10T11:59:30.000Z', 'gerade eben'],
+    ['2026-10-10T11:55:00.000Z', 'vor 5 Minuten'],
+    ['2026-10-10T09:00:00.000Z', 'vor 3 Stunden'],
+    ['2026-10-09T12:00:00.000Z', 'gestern'],
+    ['2026-10-07T12:00:00.000Z', 'vor 3 Tagen'],
+    ['2026-08-10T12:00:00.000Z', 'vor 2 Monaten'],
+    ['2024-10-10T12:00:00.000Z', 'vor 2 Jahren'],
+  ])('%s → %s', (iso, expected) => {
+    expect(formatRelative(iso, now)).toBe(expected)
   })
 })
 

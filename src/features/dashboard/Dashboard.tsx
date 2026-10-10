@@ -1,5 +1,6 @@
 import { AlertTriangle, BarChart3, Info, LayoutList, LoaderCircle, SearchX, Video } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useMemo, useState, type ReactNode } from 'react'
+import type { RefreshResult } from '../../api/refresh'
 import { groupByTarget, sortGroups, type GroupSortKey } from '../../lib/aggregate'
 import { cx } from '../../lib/cx'
 import {
@@ -62,6 +63,7 @@ type Props = {
   storageWarning?: string
   onNewImport: () => void
   onDeleteAll: () => void
+  onRefreshed: (result: RefreshResult) => void
 }
 
 function countBy<K extends string>(keys: readonly K[], values: K[]): Record<K, number> {
@@ -70,7 +72,7 @@ function countBy<K extends string>(keys: readonly K[], values: K[]): Record<K, n
   return counts
 }
 
-export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll }: Props) {
+export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll, onRefreshed }: Props) {
   const [growthWindow, setGrowthWindow] = useState<GrowthWindow>('lastFetch')
   const withHistory = useMemo(() => hasHistory(dataset.snapshots), [dataset])
   // Reference time for the 7/30-day windows; fixed per mount, which is precise enough for days.
@@ -193,7 +195,7 @@ export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll }:
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16">
-      <AppHeader dataset={dataset} onNewImport={onNewImport} onDeleteAll={onDeleteAll} />
+      <AppHeader dataset={dataset} onNewImport={onNewImport} onDeleteAll={onDeleteAll} onRefreshed={onRefreshed} />
 
       {storageWarning && (
         <p role="status" className="mb-4 flex items-start gap-2 rounded-xl bg-warn/10 px-4 py-3 text-sm text-warn">

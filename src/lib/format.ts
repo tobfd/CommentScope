@@ -39,3 +39,23 @@ export function formatDateTime(iso: string, timeZone?: string): string {
 export function formatMonth(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, { month: 'short', year: 'numeric', timeZone }).format(new Date(iso))
 }
+
+const relativeFormat = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' })
+
+const RELATIVE_STEPS: [limitSeconds: number, unit: Intl.RelativeTimeFormatUnit, seconds: number][] = [
+  [45 * 60, 'minute', 60],
+  [22 * 3600, 'hour', 3600],
+  [26 * 86400, 'day', 86400],
+  [320 * 86400, 'month', 30 * 86400],
+  [Infinity, 'year', 365 * 86400],
+]
+
+/** "gerade eben", "vor 5 Minuten", "gestern", "vor 3 Tagen", … relative to `now`. */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const seconds = (Date.parse(iso) - now.getTime()) / 1000
+  if (Math.abs(seconds) < 45) return 'gerade eben'
+  for (const [limit, unit, size] of RELATIVE_STEPS) {
+    if (Math.abs(seconds) < limit) return relativeFormat.format(Math.round(seconds / size), unit)
+  }
+  return relativeFormat.format(Math.round(seconds / (365 * 86400)), 'year')
+}

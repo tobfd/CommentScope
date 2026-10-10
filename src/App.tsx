@@ -1,6 +1,7 @@
 import { LoaderCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { clearAll, loadDataset, openDb, saveDataset } from './db/repository'
+import type { RefreshResult } from './api/refresh'
+import { applyRefresh, clearAll, loadDataset, openDb, saveDataset } from './db/repository'
 import { DB_NAME, type CommentScopeDb } from './db/schema'
 import { Dashboard } from './features/dashboard/Dashboard'
 import { Onboarding } from './features/onboarding/Onboarding'
@@ -69,6 +70,17 @@ function App() {
     }
   }
 
+  async function handleRefreshed({ dataset, update }: RefreshResult) {
+    setView({ kind: 'list', dataset })
+    const db = dbRef.current
+    if (!db) return
+    try {
+      await applyRefresh(db, update)
+    } catch {
+      setStorageWarning(SAVE_FAILED)
+    }
+  }
+
   async function handleDeleteAll() {
     const db = dbRef.current
     if (db) await clearAll(db).catch(() => undefined)
@@ -96,6 +108,7 @@ function App() {
           storageWarning={storageWarning}
           onNewImport={() => setView({ kind: 'onboarding', previous: view.dataset })}
           onDeleteAll={handleDeleteAll}
+          onRefreshed={handleRefreshed}
         />
       )}
     </main>

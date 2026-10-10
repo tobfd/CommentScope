@@ -1,8 +1,8 @@
 import { ArrowLeft, Check, Lock } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { enrichComments, isApiSupported } from '../../api/enrich'
+import { enrichComments, estimateQuota } from '../../api/enrich'
 import { testApiKey } from '../../api/testKey'
-import { BATCH_SIZE, createYouTubeClient } from '../../api/youtubeClient'
+import { createYouTubeClient } from '../../api/youtubeClient'
 import { Logo } from '../../components/Logo'
 import { Button } from '../../components/ui'
 import { cx } from '../../lib/cx'
@@ -14,14 +14,6 @@ import type { Comment, Video } from '../../model/types'
 import { EnrichStep, type RunState } from './EnrichStep'
 import { KeyStep, type KeyTestState } from './KeyStep'
 import { UploadStep, type ParsedUpload } from './UploadStep'
-
-/** Requests needed for a full enrichment run, see SPEC.md §3.2. */
-function estimateQuota(comments: readonly Comment[]): number {
-  const supported = comments.filter(isApiSupported)
-  const topLevel = supported.filter((c) => !c.parentId)
-  const videos = new Set(supported.flatMap((c) => (c.videoId ? [c.videoId] : [])))
-  return [supported.length, topLevel.length, videos.size].reduce((sum, n) => sum + Math.ceil(n / BATCH_SIZE), 0)
-}
 
 type Props = {
   onDone: (dataset: Dataset) => void
