@@ -70,8 +70,11 @@
           beteiligt.
         </p>
         <p>
-          Vor der App läuft ein Reverse Proxy (Nginx Proxy Manager). Er speichert für diese Website keine Zugriffs- oder
-          Fehlerlogs. Ihre IP-Adresse wird für den Verbindungsaufbau technisch verarbeitet, aber nicht gespeichert.
+          Vor der App läuft ein Reverse Proxy (Nginx Proxy Manager). Er führt für diese Website kein Zugriffsprotokoll.
+          Er kann jedoch ein technisches Fehlerprotokoll führen, das Angaben zu Fehlern enthält (z.&nbsp;B. Zeitpunkt und
+          betroffene Anfrage). Da alle Anfragen über Cloudflare eingehen (siehe Abschnitt 4), enthält dieses Protokoll
+          nur IP-Adressen von Cloudflare-Servern, nicht die IP-Adressen der Besucher. Es wird wöchentlich rotiert und
+          höchstens zehn Wochen aufbewahrt.
         </p>
         <p>
           Der Webserver der App protokolliert Anfragen zur Fehlersuche. Gespeichert werden ausschließlich:
