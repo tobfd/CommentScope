@@ -80,9 +80,19 @@ Then open http://localhost:8080. A health check is available at `/healthz`.
 
 What the nginx config (`nginx/`) does:
 
-- SPA fallback to `index.html`; `index.html` is sent with `Cache-Control: no-cache`, hashed files in `/assets/` are cached for a year (`immutable`)
+- Serves real files only: the app uses hash routing, so there is no SPA fallback. Every unknown path (and every dotfile such as `/.env`, except `/.well-known/security.txt`) gets a real 404 with the static page `public/404.html`
+- Caching: `/` and `index.html` with `Cache-Control: no-cache`, hashed files in `/assets/` for a year (`immutable`), icons and `og-image.png` for a week, the manifest for a day, `robots.txt`, `sitemap.xml`, `llms.txt` and `security.txt` for an hour
+- Privacy: the access log contains no IP addresses (neither `$remote_addr` nor `X-Forwarded-For`), no referrer and no query strings; `/healthz` is not logged and the error log only records critical errors (request errors would include the client IP). Proxies in front of the container (e.g. Nginx Proxy Manager, Cloudflare) keep their own logs
 - Security headers: a strict Content-Security-Policy (own origin, `www.googleapis.com`, `i.ytimg.com` for thumbnails, `yt3.googleusercontent.com` for custom emojis), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin` (needed if the key is restricted to your website), `Permissions-Policy`, `X-Frame-Options`, HSTS
 - TLS is expected to be terminated in front of the container (e.g. by Traefik in Dokploy)
+
+### Static files
+
+`public/` holds the files served from the web root: `favicon.svg` (the logo and source of all icons), `favicon.ico`, `apple-touch-icon.png`, the manifest icons, `og-image.png` (1200×630 social preview), `site.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt` (renew `Expires` before 2027-10-10) and the 404 page. The PNG and ICO files are committed; after changing the logo or the preview design, regenerate them with a local Chrome:
+
+```bash
+npm run render:images
+```
 
 ### Dokploy
 
