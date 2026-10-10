@@ -34,6 +34,36 @@ describe('parseCommentText', () => {
     expect(result.text).toBe('@handle see 127.0.0.1a title#tag')
   })
 
+  it.each([
+    ['an error message', 'Failed to get emoji URL'],
+    ['a javascript: URL', 'javascript:alert(1)'],
+    ['a data: URL', 'data:image/png;base64,AAAA'],
+    ['a relative URL', '/emoji.png'],
+    ['an empty string', ''],
+  ])('keeps an emoji with %s as a placeholder without URL', (_, url) => {
+    const result = parseCommentText(
+      `{"text":"a"},{"text":"","emoji":{"customEmojiUrl":${JSON.stringify(url)}}},{"text":"b"}`,
+    )
+    expect(result.parsed).toBe(true)
+    expect(result.segments).toEqual([{ type: 'text', text: 'a' }, { type: 'emoji' }, { type: 'text', text: 'b' }])
+    expect(result.text).toBe('ab')
+  })
+
+  it.each([
+    ['an error message', 'Failed to get link URL'],
+    ['a javascript: URL', 'javascript:alert(1)'],
+    ['a relative URL', '/watch?v=x'],
+  ])('turns a link with %s into plain text', (_, url) => {
+    const result = parseCommentText(`{"text":"click me","link":{"linkUrl":${JSON.stringify(url)}}}`)
+    expect(result.segments).toEqual([{ type: 'text', text: 'click me' }])
+    expect(result.text).toBe('click me')
+  })
+
+  it('drops a link with an invalid URL and no text', () => {
+    const result = parseCommentText('{"text":"x"},{"text":"","link":{"linkUrl":"not a url"}}')
+    expect(result.segments).toEqual([{ type: 'text', text: 'x' }])
+  })
+
   it('strips zero-width spaces and drops segments that become empty', () => {
     const result = parseCommentText('{"text":"\u200B"},{"text":"a\u200Bb"}')
     expect(result.segments).toEqual([{ type: 'text', text: 'ab' }])

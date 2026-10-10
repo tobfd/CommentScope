@@ -1,3 +1,4 @@
+import { safeExternalUrl } from '../lib/links'
 import type { TextSegment } from '../model/types'
 
 const ZERO_WIDTH_SPACE = /\u200B/g
@@ -28,14 +29,23 @@ function toSegment(raw: unknown): TextSegment | null {
   if (!isRecord(raw)) return null
   const text = stripZeroWidth(getString(raw, 'text') ?? '')
 
+  // Takeout URLs are untrusted: some exports contain "Failed to get emoji URL" instead of a URL.
+  // Only http(s) URLs are kept; a broken emoji becomes a placeholder, a broken link plain text.
   const emojiUrl = getString(raw.emoji, 'customEmojiUrl')
-  if (emojiUrl !== undefined) return { type: 'emoji', url: emojiUrl }
+  if (emojiUrl !== undefined) {
+    const url = safeExternalUrl(emojiUrl)
+    return url === undefined ? { type: 'emoji' } : { type: 'emoji', url }
+  }
 
   const channelId = getString(raw.mention, 'externalChannelId')
   if (channelId !== undefined) return { type: 'mention', text, channelId }
 
-  const url = getString(raw.link, 'linkUrl')
-  if (url !== undefined) return { type: 'link', text, url }
+  const linkUrl = getString(raw.link, 'linkUrl')
+  if (linkUrl !== undefined) {
+    const url = safeExternalUrl(linkUrl)
+    if (url !== undefined) return { type: 'link', text, url }
+    return text === '' ? null : { type: 'text', text }
+  }
 
   const videoId = getString(raw.videoLink, 'externalVideoId')
   if (videoId !== undefined) return { type: 'videoLink', text, videoId }

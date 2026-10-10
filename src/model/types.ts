@@ -8,7 +8,8 @@ export type TextSegment =
   | { type: 'link'; text: string; url: string }
   | { type: 'videoLink'; text: string; videoId: string }
   | { type: 'hashtag'; text: string; tag: string }
-  | { type: 'emoji'; url: string }
+  /** `url` is missing when the export had no valid http(s) URL for the emoji. */
+  | { type: 'emoji'; url?: string }
 
 export type CommentStatus = 'pending' | 'ok' | 'unavailable' | 'unsupported' | 'error'
 

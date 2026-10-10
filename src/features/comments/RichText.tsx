@@ -1,3 +1,4 @@
+import { Smile } from 'lucide-react'
 import { Fragment } from 'react'
 import { channelUrl, hashtagUrl, safeExternalUrl, videoUrl } from '../../lib/links'
 import type { TextSegment } from '../../model/types'
@@ -26,16 +27,30 @@ function Segment({ segment }: { segment: TextSegment }) {
       const href = safeExternalUrl(segment.url)
       return href ? <ExternalLink href={href}>{segment.text || href}</ExternalLink> : segment.text
     }
-    case 'emoji':
+    case 'emoji': {
+      // Checked again here: comments imported before the parser fix may still hold invalid URLs.
+      const src = segment.url === undefined ? undefined : safeExternalUrl(segment.url)
+      if (src === undefined) {
+        return (
+          <Smile
+            role="img"
+            aria-label="Emoji nicht verfügbar"
+            className="inline-block size-[1.25em] align-[-0.25em] text-faint"
+          >
+            <title>Emoji nicht verfügbar</title>
+          </Smile>
+        )
+      }
       return (
         <img
-          src={segment.url}
+          src={src}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
           className="inline-block size-[1.25em] align-[-0.25em]"
         />
       )
+    }
   }
 }
 
