@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Datenschutzerklärung · CommentScope</title>
+    <meta
+      name="description"
+      content="Datenschutzerklärung von CommentScope: keine Cookies, kein Tracking, Ihre Daten bleiben lokal im Browser."
+    />
+    <meta name="theme-color" content="#0b0c0f" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://comments.tobfd.de/datenschutz" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/static/page.css" />
+  </head>
+  <body>
+    <div class="mx-auto flex min-h-dvh max-w-3xl flex-col px-4">
+      <header class="flex items-center justify-between gap-4 py-6">
+        <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight">
+          <img src="/favicon.svg" alt="" width="32" height="32" class="size-8" />
+          CommentScope
+        </a>
+        <a href="/" class="text-sm text-muted transition-colors hover:text-fg">← Zur App</a>
+      </header>
+
+      <main class="legal flex-1 pt-4 pb-16">
+        <h1>Datenschutzerklärung</h1>
+        <p class="meta">Stand: 10. Oktober 2026</p>
+
+        <h2>1. Datenschutz auf einen Blick</h2>
+        <p>
+          CommentScope ist eine reine Browser-App. Sie zeigt Ihre eigenen YouTube-Kommentare aus Ihrem
+          Google-Takeout-Export an und ergänzt sie um aktuelle Zahlen aus der YouTube Data API.
+        </p>
+        <ul>
+          <li>Es gibt kein Benutzerkonto, keine Cookies, kein Tracking und keine Analyse-Tools.</li>
+          <li>
+            Ihr Takeout-Export, die Kommentare, Likes, der Like-Verlauf und Ihr API-Key bleiben lokal in Ihrem Browser.
+            Sie werden nie an unseren Server übertragen.
+          </li>
+          <li>
+            Ihr Browser ruft Daten direkt bei Google (YouTube Data API und YouTube-Bildserver) ab. Dabei erhält Google Ihre
+            IP-Adresse (siehe Abschnitt 6).
+          </li>
+          <li>
+            Beim Aufruf der Seite werden technisch notwendige Daten über Cloudflare und unseren Server übertragen. Unser
+            Server protokolliert Anfragen ohne IP-Adresse (siehe Abschnitte 3 und 4).
+          </li>
+        </ul>
+
+        <h2>2. Verantwortlicher</h2>
+        <p>Verantwortlich für die Datenverarbeitung auf dieser Website ist:</p>
+        <address>
+          Tobias Schmitt<br />
+          Klausbergstr. 12<br />
+          37242 Bad Sooden-Allendorf<br />
+          E-Mail: <a href="mailto:support@tobfd.de">support@tobfd.de</a>
+        </address>
+        <p>
+          Verantwortlicher ist die natürliche oder juristische Person, die allein oder gemeinsam mit anderen über die
+          Zwecke und Mittel der Verarbeitung von personenbezogenen Daten entscheidet.
+        </p>
+
+        <h2>3. Hosting und Server-Logs</h2>
+        <p>
+          Diese Website wird selbst auf einem eigenen Server in Deutschland betrieben. Es ist kein externer Hosting-Anbieter
+          beteiligt.
+        </p>
+        <p>
+          Vor der App läuft ein Reverse Proxy (Nginx Proxy Manager). Er speichert für diese Website keine Zugriffs- oder
+          Fehlerlogs. Ihre IP-Adresse wird für den Verbindungsaufbau technisch verarbeitet, aber nicht gespeichert.
+        </p>
+        <p>
+          Der Webserver der App protokolliert Anfragen zur Fehlersuche. Gespeichert werden ausschließlich:
+        </p>
+        <ul>
+          <li>Datum und Uhrzeit der Anfrage</li>
+          <li>Anfragemethode und aufgerufener Pfad (ohne URL-Parameter)</li>
+          <li>HTTP-Statuscode und übertragene Datenmenge</li>
+          <li>Browser-Kennung (User-Agent)</li>
+        </ul>
+        <p>
+          Die Logs enthalten keine IP-Adressen und keine Referrer. Sie werden größenbegrenzt und rotierend gespeichert
+          (höchstens 3 Dateien zu je 10 MB, ältere Einträge werden automatisch überschrieben) und beim Neuerstellen des
+          Containers, etwa bei einem Update, vollständig verworfen.
+        </p>
+        <p>
+          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt im sicheren und fehlerfreien
+          Betrieb der Website.
+        </p>
+
+        <h2>4. Cloudflare</h2>
+        <p>
+          Wir nutzen den Dienst Cloudflare als Content Delivery Network (CDN) und Reverse Proxy. Anbieter ist die
+          Cloudflare Inc., 101 Townsend St., San Francisco, CA 94107, USA (im Folgenden „Cloudflare“).
+        </p>
+        <p>
+          Cloudflare bietet ein weltweit verteiltes Content Delivery Network mit DNS an. Technisch wird dabei der
+          Datenverkehr zwischen Ihrem Browser und dieser Website über das Netzwerk von Cloudflare geleitet. Cloudflare
+          verarbeitet dabei insbesondere Ihre IP-Adresse, den Zeitpunkt des Aufrufs, die aufgerufene Adresse und
+          Informationen über Ihren Browser. Das erhöht die Sicherheit und die Ladegeschwindigkeit der Website.
+        </p>
+        <p>
+          Die Nutzung von Cloudflare beruht auf unserem berechtigten Interesse an einer möglichst fehlerfreien und sicheren
+          Bereitstellung unseres Webangebots (Art. 6 Abs. 1 lit. f DSGVO).
+        </p>
+        <p>
+          Die Datenübertragung in die USA wird auf die Standardvertragsklauseln der EU-Kommission gestützt. Details finden
+          Sie hier:
+          <a href="https://www.cloudflare.com/cloudflare-customer-scc/" rel="noopener noreferrer">https://www.cloudflare.com/cloudflare-customer-scc/</a>.
+          Das Unternehmen ist außerdem nach dem „EU-US Data Privacy Framework“ (DPF) zertifiziert. Weitere Informationen
+          zum Datenschutz bei Cloudflare:
+          <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">https://www.cloudflare.com/privacypolicy/</a>.
+        </p>
+
+        <h2>5. Keine Cookies, kein Tracking</h2>
+        <p>
+          Diese Website setzt keine Cookies und verwendet keine Analyse-, Tracking- oder Werbedienste. Schriftarten und
+          Icons werden von unserem eigenen Server ausgeliefert.
+        </p>
+
+        <h2>6. Lokale Speicherung in Ihrem Browser</h2>
+        <p>
+          Alle Inhalte, mit denen die App arbeitet, werden ausschließlich lokal in Ihrem Browser gespeichert und nie an
+          unseren Server übertragen:
+        </p>
+        <ul>
+          <li>
+            <strong>IndexedDB:</strong> die aus Ihrem Takeout-Export gelesenen Kommentare, die von YouTube abgerufenen
+            Video- und Kommentardaten (z.&nbsp;B. Likes und Antworten), der Like-Verlauf und Informationen zum Import.
+          </li>
+          <li><strong>localStorage:</strong> Ihr YouTube-API-Key, damit Sie ihn nicht bei jedem Besuch neu eingeben müssen.</li>
+        </ul>
+        <p>
+          Ihre Takeout-ZIP-Datei wird direkt im Browser ausgelesen und nicht hochgeladen. Wir haben keinen Zugriff auf
+          diese Daten.
+        </p>
+        <p>
+          Die Speicherung ist unbedingt erforderlich, um die von Ihnen ausdrücklich gewünschte Funktion bereitzustellen
+          (§ 25 Abs. 2 Nr. 2 TDDDG). Eine Einwilligung ist dafür nicht erforderlich.
+        </p>
+        <p>Sie können die Daten jederzeit selbst löschen:</p>
+        <ul>
+          <li>Kommentare, Videodaten und Like-Verlauf über „Alle Daten löschen“ im Menü der App,</li>
+          <li>den API-Key über „Gespeicherten Key löschen“ im Schritt zum API-Key,</li>
+          <li>oder alles zusammen, indem Sie die Website-Daten für comments.tobfd.de in Ihrem Browser löschen.</li>
+        </ul>
+
+        <h2>7. YouTube Data API und Google</h2>
+        <p>
+          Um Likes, Antworten und Videodaten anzuzeigen, sendet Ihr Browser Anfragen direkt an die YouTube Data API
+          (www.googleapis.com). Vorschaubilder lädt er von i.ytimg.com, benutzerdefinierte Emojis aus Kommentaren von
+          yt3.googleusercontent.com. Diese Anfragen gehen nicht über unseren Server.
+        </p>
+        <p>
+          Dabei erhält Google insbesondere Ihre IP-Adresse, Informationen über Ihren Browser, die Adresse dieser Website
+          (Origin), Ihren API-Key sowie die IDs der abgefragten Videos und Kommentare. Die Abfragen erfolgen mit Ihrem
+          eigenen API-Key, den Sie in Ihrem eigenen Google-Cloud-Projekt erstellt haben. Wir erhalten keine dieser Daten.
+        </p>
+        <p>
+          Die Abfragen erfolgen nur, wenn Sie einen API-Key eingeben und die Anreicherung oder Aktualisierung selbst
+          starten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse liegt darin, Ihnen die von
+          Ihnen angeforderten Daten anzuzeigen.
+        </p>
+        <p>
+          Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Daten können auch an die
+          Google LLC in den USA übertragen werden. Google ist nach dem „EU-US Data Privacy Framework“ (DPF) zertifiziert.
+        </p>
+        <p>
+          CommentScope nutzt die YouTube API Services. Mit der Nutzung der App stimmen Sie den
+          <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer">Nutzungsbedingungen von YouTube</a> zu.
+          Für die Verarbeitung durch Google gilt die
+          <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Datenschutzerklärung von Google</a>.
+        </p>
+
+        <h2>8. Ihre Rechte</h2>
+
+        <h3>Auskunft, Berichtigung und Löschung</h3>
+        <p>
+          Sie haben im Rahmen der geltenden gesetzlichen Bestimmungen jederzeit das Recht auf unentgeltliche Auskunft über
+          Ihre gespeicherten personenbezogenen Daten, deren Herkunft und Empfänger und den Zweck der Datenverarbeitung und
+          ggf. ein Recht auf Berichtigung oder Löschung dieser Daten. Hierzu sowie zu weiteren Fragen zum Thema
+          personenbezogene Daten können Sie sich jederzeit an uns wenden.
+        </p>
+
+        <h3>Recht auf Einschränkung der Verarbeitung</h3>
+        <p>
+          Sie haben das Recht, die Einschränkung der Verarbeitung Ihrer personenbezogenen Daten zu verlangen. Hierzu können
+          Sie sich jederzeit an uns wenden. Das Recht auf Einschränkung der Verarbeitung besteht in folgenden Fällen:
+        </p>
+        <ul>
+          <li>
+            Wenn Sie die Richtigkeit Ihrer bei uns gespeicherten personenbezogenen Daten bestreiten, für die Dauer der
+            Überprüfung.
+          </li>
+          <li>Wenn die Verarbeitung unrechtmäßig geschah oder geschieht, statt der Löschung.</li>
+          <li>
+            Wenn wir Ihre Daten nicht mehr benötigen, Sie sie jedoch zur Ausübung, Verteidigung oder Geltendmachung von
+            Rechtsansprüchen benötigen.
+          </li>
+          <li>
+            Wenn Sie Widerspruch nach Art. 21 Abs. 1 DSGVO eingelegt haben, solange noch nicht feststeht, wessen Interessen
+            überwiegen.
+          </li>
+        </ul>
+        <p>
+          Wenn Sie die Verarbeitung eingeschränkt haben, dürfen diese Daten – von ihrer Speicherung abgesehen – nur mit
+          Ihrer Einwilligung oder zur Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen oder zum Schutz der
+          Rechte einer anderen natürlichen oder juristischen Person oder aus Gründen eines wichtigen öffentlichen
+          Interesses verarbeitet werden.
+        </p>
+
+        <h3>Recht auf Datenübertragbarkeit</h3>
+        <p>
+          Sie haben das Recht, Daten, die wir auf Grundlage Ihrer Einwilligung oder in Erfüllung eines Vertrags
+          automatisiert verarbeiten, an sich oder an einen Dritten in einem gängigen, maschinenlesbaren Format aushändigen
+          zu lassen. Sofern Sie die direkte Übertragung an einen anderen Verantwortlichen verlangen, erfolgt dies nur,
+          soweit es technisch machbar ist.
+        </p>
+
+        <h3>Widerspruchsrecht gegen die Datenerhebung in besonderen Fällen (Art. 21 DSGVO)</h3>
+        <p>
+          <strong>
+            Wenn die Datenverarbeitung auf Grundlage von Art. 6 Abs. 1 lit. e oder f DSGVO erfolgt, haben Sie jederzeit das
+            Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, gegen die Verarbeitung Ihrer
+            personenbezogenen Daten Widerspruch einzulegen; dies gilt auch für ein auf diese Bestimmungen gestütztes
+            Profiling. Die jeweilige Rechtsgrundlage, auf der eine Verarbeitung beruht, entnehmen Sie dieser
+            Datenschutzerklärung. Wenn Sie Widerspruch einlegen, werden wir Ihre betroffenen personenbezogenen Daten nicht
+            mehr verarbeiten, es sei denn, wir können zwingende schutzwürdige Gründe für die Verarbeitung nachweisen, die
+            Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder
+            Verteidigung von Rechtsansprüchen (Widerspruch nach Art. 21 Abs. 1 DSGVO).
+          </strong>
+        </p>
+
+        <h3>Beschwerderecht bei der zuständigen Aufsichtsbehörde</h3>
+        <p>
+          Im Falle von Verstößen gegen die DSGVO steht Ihnen ein Beschwerderecht bei einer Aufsichtsbehörde zu,
+          insbesondere in dem Mitgliedstaat Ihres gewöhnlichen Aufenthalts, Ihres Arbeitsplatzes oder des Orts des
+          mutmaßlichen Verstoßes. Das Beschwerderecht besteht unbeschadet anderweitiger verwaltungsrechtlicher oder
+          gerichtlicher Rechtsbehelfe.
+        </p>
+        <p>Für uns zuständig ist:</p>
+        <address>
+          Der Hessische Beauftragte für Datenschutz und Informationsfreiheit<br />
+          Gustav-Stresemann-Ring 1<br />
+          65189 Wiesbaden<br />
+          <a href="https://datenschutz.hessen.de/" rel="noopener noreferrer">https://datenschutz.hessen.de/</a>
+        </address>
+
+        <h2>9. SSL- bzw. TLS-Verschlüsselung</h2>
+        <p>
+          Diese Seite nutzt aus Sicherheitsgründen eine SSL- bzw. TLS-Verschlüsselung. Eine verschlüsselte Verbindung
+          erkennen Sie daran, dass die Adresszeile des Browsers mit „https://“ beginnt und an dem Schloss-Symbol in Ihrer
+          Browserzeile. Wenn die SSL- bzw. TLS-Verschlüsselung aktiviert ist, können die Daten, die Sie an uns übermitteln,
+          nicht von Dritten mitgelesen werden.
+        </p>
+      </main>
+
+      <footer class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-line py-6 text-xs text-faint">
+        <a href="/impressum" class="transition-colors hover:text-fg">Impressum</a>
+        <span aria-hidden="true">·</span>
+        <a href="/datenschutz" aria-current="page" class="transition-colors hover:text-fg">Datenschutz</a>
+        <span aria-hidden="true">·</span>
+        <a href="/" class="transition-colors hover:text-fg">Zur App</a>
+      </footer>
+    </div>
+  </body>
+</html>

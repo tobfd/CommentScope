@@ -1,0 +1,43 @@
+/* Styles for the static pages (impressum.html, datenschutz.html, 404.html): same tokens and font as the app. */
+@import '@fontsource-variable/inter';
+@import '../index.css';
+
+@layer components {
+  .legal h1 {
+    @apply text-3xl font-semibold tracking-tight sm:text-4xl;
+  }
+
+  .legal h2 {
+    @apply mt-10 text-xl font-semibold tracking-tight;
+  }
+
+  .legal h3 {
+    @apply mt-6 font-semibold;
+  }
+
+  .legal p,
+  .legal ul,
+  .legal address {
+    @apply mt-3 leading-relaxed text-muted;
+  }
+
+  .legal address {
+    @apply not-italic;
+  }
+
+  .legal ul {
+    @apply list-disc space-y-1.5 pl-5 marker:text-faint;
+  }
+
+  .legal strong {
+    @apply font-semibold text-fg;
+  }
+
+  .legal a {
+    @apply break-words text-accent underline-offset-2 hover:underline;
+  }
+
+  .legal .meta {
+    @apply mt-2 text-sm text-faint;
+  }
+}

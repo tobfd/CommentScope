@@ -80,7 +80,8 @@ Then open http://localhost:8080. A health check is available at `/healthz`.
 
 What the nginx config (`nginx/`) does:
 
-- Serves real files only: the app uses hash routing, so there is no SPA fallback. Every unknown path (and every dotfile such as `/.env`, except `/.well-known/security.txt`) gets a real 404 with the static page `public/404.html`
+- Serves real files only: the app uses hash routing, so there is no SPA fallback. Every unknown path (and every dotfile such as `/.env`, except `/.well-known/security.txt`) gets a real 404 with the static page `404.html`
+- Legal pages under clean URLs: `/impressum` and `/datenschutz` (the `.html` variants redirect there)
 - Caching: `/` and `index.html` with `Cache-Control: no-cache`, hashed files in `/assets/` for a year (`immutable`), icons and `og-image.png` for a week, the manifest for a day, `robots.txt`, `sitemap.xml`, `llms.txt` and `security.txt` for an hour
 - Privacy: the access log contains no IP addresses (neither `$remote_addr` nor `X-Forwarded-For`), no referrer and no query strings; `/healthz` is not logged and the error log only records critical errors (request errors would include the client IP). Proxies in front of the container (e.g. Nginx Proxy Manager, Cloudflare) keep their own logs
 - Security headers: a strict Content-Security-Policy (own origin, `www.googleapis.com`, `i.ytimg.com` for thumbnails, `yt3.googleusercontent.com` for custom emojis), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin` (needed if the key is restricted to your website), `Permissions-Policy`, `X-Frame-Options`, HSTS
@@ -88,7 +89,9 @@ What the nginx config (`nginx/`) does:
 
 ### Static files
 
-`public/` holds the files served from the web root: `favicon.svg` (the logo and source of all icons), `favicon.ico`, `apple-touch-icon.png`, the manifest icons, `og-image.png` (1200×630 social preview), `site.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt` (renew `Expires` before 2027-10-10) and the 404 page. The PNG and ICO files are committed; after changing the logo or the preview design, regenerate them with a local Chrome:
+`impressum.html`, `datenschutz.html` and `404.html` are extra Vite entries next to `index.html` (see `vite.config.ts`): static HTML without JavaScript, styled by `src/static/page.css` with the same theme and font as the app. Update the "Stand" date in `datenschutz.html` when the privacy policy changes.
+
+`public/` holds the files served from the web root: `favicon.svg` (the logo and source of all icons), `favicon.ico`, `apple-touch-icon.png`, the manifest icons, `og-image.png` (1200×630 social preview), `site.webmanifest`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/security.txt` (renew `Expires` before 2027-10-10) The PNG and ICO files are committed; after changing the logo or the preview design, regenerate them with a local Chrome:
 
 ```bash
 npm run render:images

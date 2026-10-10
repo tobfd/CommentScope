@@ -17,3 +17,8 @@ Website: https://comments.tobfd.de/
 - Data sources: the user's Google Takeout export and the public YouTube Data API v3, called directly from the browser with the user's own API key (kept in localStorage).
 - Read-only: no OAuth, no YouTube login, no write access to the YouTube account.
 - Limitations: creator hearts and pinned status are not available via the official API; comments on community posts and playlists get no live counts.
+
+## Legal
+
+- [Impressum (legal notice, German)](https://comments.tobfd.de/impressum)
+- [Datenschutzerklärung (privacy policy, German)](https://comments.tobfd.de/datenschutz): no cookies, no tracking, no analytics. Takeout data, likes, like history and the API key stay in the browser and are never sent to the operator's server. The site is self-hosted in Germany behind Cloudflare; the web server logs requests without IP addresses.
