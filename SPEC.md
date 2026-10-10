@@ -132,9 +132,16 @@ Implementation notes:
 - Bundle: Recharts (stats tab), JSZip/Papa Parse (import) and the export module are loaded on demand
 
 ### v0.3
-- "Refresh likes" re-fetches existing IDs only
-- Like history: each refresh stores a snapshot → "+N since last refresh", sparkline per comment
-- Re-upload of a newer Takeout merges by comment ID (no duplicates, keeps history)
+- "Refresh likes" re-fetches existing IDs only (all supported comments incl. currently unavailable ones, plus their videos), with progress, abort and a summary; the header shows "Likes abgerufen vor X"
+- Like history: a snapshot `(commentId, at, likeCount, replyCount)` is stored **only when a value changed** since the comment's last snapshot (the first fetch always stores one). Value at time t = newest snapshot at or before t
+  - "+N" badge and "Zuwachs" sort with a selectable window: since the last fetch (difference written by the latest fetch, else 0), 7 days or 30 days (since the value at now − window, or the first observation if the history is shorter). Two quick refreshes therefore do not hide growth
+  - sparkline per comment from 2 snapshots; stats tab: total likes over time for the selection, drawn linearly between fetches
+- Re-upload of a newer Takeout: "Neuer Import" asks merge (default) or replace
+  - merge by comment ID: new comments are added (pending), known ones keep likes/status/history and take text/segments from the export, comments missing from the export are kept and get `missingFromExportSince` (badge, filter, CSV column; cleared if they reappear)
+  - a summary banner after the merge (new / unchanged / edited / missing); merging an export with a different channel ID is blocked (one account per dataset)
+  - merge → "Analysieren" fetches likes for all merged comments; "Ohne API fortfahren" only merges
+- Schema v2 adds the `snapshots` table; the v1 → v2 upgrade seeds one snapshot per comment with like data and never modifies existing rows (tested against a frozen v1 schema)
+- Dev only: `?db=<name>` opens a separate IndexedDB for manual tests (not in production builds)
 
 ### Ideas (later)
 - Word stats (most used words), comment length vs likes
@@ -214,6 +221,7 @@ type Comment = {
   updatedAt?: string;
   status: 'pending' | 'ok' | 'unavailable' | 'unsupported' | 'error';
   lastFetchedAt?: string;
+  missingFromExportSince?: string; // v0.3: set when a merged export no longer contains it
 };
 
 type Video = {
@@ -225,7 +233,7 @@ type Video = {
   viewCount?: number;
 };
 
-type LikeSnapshot = { commentId: string; at: string; likeCount: number }; // v0.3
+type LikeSnapshot = { id?: number; commentId: string; at: string; likeCount: number; replyCount?: number }; // v0.3, only written on change
 ```
 
 ### Project structure

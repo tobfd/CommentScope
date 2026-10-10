@@ -7,11 +7,12 @@ import { useNow } from '../../components/useNow'
 import type { RefreshResult } from '../../api/refresh'
 import { formatDateTime, formatNumber, formatRelative } from '../../lib/format'
 import type { Dataset } from '../../model/dataset'
+import type { ImportMode } from '../onboarding/Onboarding'
 import { RefreshDialog } from './RefreshDialog'
 
 type Props = {
   dataset: Dataset
-  onNewImport: () => void
+  onNewImport: (mode: ImportMode) => void
   onDeleteAll: () => void
   onRefreshed: (result: RefreshResult) => void
 }
@@ -20,6 +21,7 @@ export function AppHeader({ dataset, onNewImport, onDeleteAll, onRefreshed }: Pr
   const { meta } = dataset
   const now = useNow()
   const [refreshOpen, setRefreshOpen] = useState(false)
+  const [importMode, setImportMode] = useState<ImportMode>('merge')
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirm, setConfirm] = useState<'import' | 'delete' | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -127,11 +129,33 @@ export function AppHeader({ dataset, onNewImport, onDeleteAll, onRefreshed }: Pr
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
           setConfirm(null)
-          onNewImport()
+          onNewImport(importMode)
         }}
       >
-        Deine aktuellen Daten ({count} Kommentare) werden ersetzt, sobald der neue Import abgeschlossen ist. Bis dahin
-        kannst du jederzeit zurück.
+        <p>Was soll mit deinen {count} gespeicherten Kommentaren passieren?</p>
+        <div className="mt-3 space-y-2">
+          {(
+            [
+              ['merge', 'Zusammenführen (empfohlen)', 'Neue Kommentare kommen dazu, Likes und Verlauf bleiben erhalten.'],
+              ['replace', 'Ersetzen', 'Alle Daten samt Like-Verlauf werden durch den neuen Export ersetzt.'],
+            ] as const
+          ).map(([value, title, text]) => (
+            <label key={value} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line p-2.5 has-checked:border-accent/60">
+              <input
+                type="radio"
+                name="header-import-mode"
+                className="mt-1"
+                checked={importMode === value}
+                onChange={() => setImportMode(value)}
+              />
+              <span>
+                <span className="block font-medium text-fg">{title}</span>
+                <span className="block text-xs">{text}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="mt-3 text-xs">Deine Daten ändern sich erst, wenn der neue Import abgeschlossen ist.</p>
       </ConfirmDialog>
 
       <ConfirmDialog

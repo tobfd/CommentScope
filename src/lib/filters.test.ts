@@ -67,6 +67,15 @@ describe('applyFilters', () => {
     expect(filter({ channelIds: ['UCa', 'UCb'] })).toEqual(['c1', 'c2', 'c3', 'c5'])
   })
 
+  it('filters comments that are no longer in the export', () => {
+    const views = [...VIEWS, view('gone', { missingFromExportSince: '2026-10-10T00:00:00.000Z' }, A)]
+    expect(ids(applyFilters(views, { ...EMPTY_FILTERS, missingOnly: true }, TZ))).toEqual(['gone'])
+    expect(activeFilterCount({ ...EMPTY_FILTERS, missingOnly: true })).toBe(1)
+    const [chip] = filterChips({ ...EMPTY_FILTERS, missingOnly: true }, new Map())
+    expect(chip?.label).toBe('Nicht mehr im Export')
+    expect(chip?.remove({ ...EMPTY_FILTERS, missingOnly: true }).missingOnly).toBeUndefined()
+  })
+
   it('combines filters with AND', () => {
     expect(filter({ channelIds: ['UCa', 'UCb'], minLikes: 5, kinds: ['video'] })).toEqual(['c2'])
   })

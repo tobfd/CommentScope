@@ -80,7 +80,7 @@ export function Toolbar<K extends string>({
                 aria-pressed={sort.key === key}
                 onClick={() => sort.onChange(key, key === sort.key ? sort.dir : 'desc')}
                 className={cx(
-                  'flex-1 rounded-lg px-1.5 py-1.5 text-sm whitespace-nowrap transition-colors sm:px-3',
+                  'flex-1 rounded-lg px-1 py-1.5 text-sm whitespace-nowrap transition-colors sm:px-3',
                   sort.key === key ? 'bg-raised font-medium text-fg' : 'text-muted hover:text-fg',
                 )}
               >

@@ -18,12 +18,14 @@ type Props = {
   statusCounts: Record<CommentStatus, number>
   /** Earliest and latest local date in the data, for the date inputs. */
   dateRange?: { min: string; max: string }
+  /** Comments no longer in the latest export; the toggle is hidden when 0. */
+  missingCount: number
 }
 
 const INPUT =
   'w-full min-w-0 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-sm tabular placeholder:text-faint focus:border-accent focus:outline-none'
 
-export function FilterPanel({ filters, onChange, onReset, channels, kindCounts, statusCounts, dateRange }: Props) {
+export function FilterPanel({ filters, onChange, onReset, channels, kindCounts, statusCounts, dateRange, missingCount }: Props) {
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
   const toggle = <T,>(list: T[], value: T): T[] =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -113,6 +115,15 @@ export function FilterPanel({ filters, onChange, onReset, channels, kindCounts, 
               {status === 'ok' ? 'Mit Likes' : STATUS_LABEL[status]}
             </Toggle>
           ))}
+          {missingCount > 0 && (
+            <Toggle
+              pressed={filters.missingOnly === true}
+              onClick={() => set({ missingOnly: filters.missingOnly ? undefined : true })}
+              count={missingCount}
+            >
+              Nicht mehr im Export
+            </Toggle>
+          )}
         </div>
       </Section>
 

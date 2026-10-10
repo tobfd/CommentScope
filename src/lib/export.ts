@@ -25,6 +25,7 @@ export type ExportRow = {
   postId: string
   playlistId: string
   parentId: string
+  missingSince: string
   url: string
 }
 
@@ -45,6 +46,7 @@ const CSV_HEADERS: Record<keyof ExportRow, string> = {
   postId: 'Beitrags-ID',
   playlistId: 'Playlist-ID',
   parentId: 'Übergeordnete Kommentar-ID',
+  missingSince: 'Nicht mehr im Export seit',
   url: 'YouTube-Link',
 }
 
@@ -65,6 +67,7 @@ export function toExportRow({ comment, video }: CommentView, timeZone?: string):
     postId: comment.postId ?? '',
     playlistId: comment.playlistId ?? '',
     parentId: comment.parentId ?? '',
+    missingSince: comment.missingFromExportSince ? formatDateTime(comment.missingFromExportSince, timeZone) : '',
     url: commentUrl(comment) ?? '',
   }
 }

@@ -52,6 +52,14 @@ export const CommentRow = memo(function CommentRow({ view, enriched, videosLoade
               {STATUS_LABEL[comment.status]}
             </Badge>
           )}
+          {comment.missingFromExportSince && (
+            <Badge
+              tone="warn"
+              title={`Seit dem Import vom ${formatDateTime(comment.missingFromExportSince)} nicht mehr im Takeout-Export, vermutlich gelöscht.`}
+            >
+              Nicht mehr im Export
+            </Badge>
+          )}
           {growth !== undefined && growth !== 0 && (
             <Badge tone={growth > 0 ? 'ok' : 'neutral'} title={`Likes ${growthLabel ?? ''}`.trim()}>
               {growth > 0 ? '+' : '−'}

@@ -1,4 +1,4 @@
-import { AlertTriangle, BarChart3, Info, LayoutList, LoaderCircle, SearchX, Video } from 'lucide-react'
+import { AlertTriangle, BarChart3, GitMerge, Info, LayoutList, LoaderCircle, SearchX, Video, X } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import type { RefreshResult } from '../../api/refresh'
 import { groupByTarget, sortGroups, type GroupSortKey } from '../../lib/aggregate'
@@ -16,7 +16,9 @@ import { formatNumber } from '../../lib/format'
 import { hasHistory, likeGrowth, type GrowthWindow } from '../../lib/history'
 import { searchComments, sortComments, type CommentView, type SortDir, type SortKey } from '../../lib/sortSearch'
 import { computeStats } from '../../lib/stats'
+import type { MergeSummary } from '../../lib/merge'
 import type { Dataset } from '../../model/dataset'
+import type { ImportMode } from '../onboarding/Onboarding'
 import type { CommentKind, CommentStatus } from '../../model/types'
 import { ByVideoTab } from '../byVideo/ByVideoTab'
 import { CommentRow } from '../comments/CommentRow'
@@ -61,9 +63,12 @@ type Props = {
   dataset: Dataset
   /** Shown when the data could not be stored (IndexedDB blocked or saving failed). */
   storageWarning?: string
-  onNewImport: () => void
+  onNewImport: (mode: ImportMode) => void
   onDeleteAll: () => void
   onRefreshed: (result: RefreshResult) => void
+  /** Result of the last merge, shown once as a dismissible banner. */
+  mergeNotice?: MergeSummary
+  onDismissNotice: () => void
 }
 
 function countBy<K extends string>(keys: readonly K[], values: K[]): Record<K, number> {
@@ -72,7 +77,15 @@ function countBy<K extends string>(keys: readonly K[], values: K[]): Record<K, n
   return counts
 }
 
-export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll, onRefreshed }: Props) {
+export function Dashboard({
+  dataset,
+  storageWarning,
+  onNewImport,
+  onDeleteAll,
+  onRefreshed,
+  mergeNotice,
+  onDismissNotice,
+}: Props) {
   const [growthWindow, setGrowthWindow] = useState<GrowthWindow>('lastFetch')
   const withHistory = useMemo(() => hasHistory(dataset.snapshots), [dataset])
   // Reference time for the 7/30-day windows; fixed per mount, which is precise enough for days.
@@ -107,6 +120,7 @@ export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll, o
         comments.map((c) => c.status),
       ),
       dateRange: first && last ? { min: localDate(first.createdAt), max: localDate(last.createdAt) } : undefined,
+      missingCount: comments.filter((c) => c.missingFromExportSince).length,
     }
   }, [dataset, views])
 
@@ -174,6 +188,7 @@ export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll, o
       kindCounts={facets.kindCounts}
       statusCounts={facets.statusCounts}
       dateRange={facets.dateRange}
+      missingCount={facets.missingCount}
     />
   )
 
@@ -202,6 +217,18 @@ export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll, o
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           {storageWarning}
         </p>
+      )}
+
+      {mergeNotice && (
+        <MergeBanner
+          summary={mergeNotice}
+          onDismiss={onDismissNotice}
+          onShowMissing={() => {
+            setFilters({ ...EMPTY_FILTERS, missingOnly: true })
+            setTab('kommentare')
+            onDismissNotice()
+          }}
+        />
       )}
 
       <StatCards stats={stats} />
@@ -316,6 +343,49 @@ function GrowthWindowPicker({ value, onChange }: { value: GrowthWindow; onChange
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+function MergeBanner({
+  summary,
+  onDismiss,
+  onShowMissing,
+}: {
+  summary: MergeSummary
+  onDismiss: () => void
+  onShowMissing: () => void
+}) {
+  const known = summary.unchanged + summary.textChanged
+  return (
+    <div role="status" className="mb-4 flex items-start gap-3 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3 text-sm">
+      <GitMerge className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">Import zusammengeführt</p>
+        <p className="mt-0.5 text-muted">
+          <span className="tabular text-fg">{formatNumber(summary.added)}</span> neu ·{' '}
+          <span className="tabular text-fg">{formatNumber(summary.unchanged)}</span> unverändert
+          {summary.textChanged > 0 && (
+            <>
+              {' '}
+              · <span className="tabular text-fg">{formatNumber(summary.textChanged)}</span> bearbeitet
+            </>
+          )}{' '}
+          · <span className="tabular text-fg">{formatNumber(summary.missing)}</span> nicht mehr im Export
+          {summary.returned > 0 && ` · ${formatNumber(summary.returned)} wieder aufgetaucht`}
+        </p>
+        {known === 0 && (
+          <p className="mt-1 text-warn">Kein Kommentar war schon bekannt. Ist es wirklich ein Export desselben Kontos?</p>
+        )}
+        {summary.missing > 0 && (
+          <button type="button" onClick={onShowMissing} className="mt-1 text-accent underline-offset-2 hover:underline">
+            Fehlende anzeigen
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={onDismiss} aria-label="Hinweis schließen" className="rounded-md p-1 text-faint hover:text-fg">
+        <X className="size-4" aria-hidden />
+      </button>
     </div>
   )
 }

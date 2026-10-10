@@ -25,7 +25,9 @@ export function useHashTab(): [TabId, (tab: TabId) => void] {
 
   const select = useCallback((next: TabId) => {
     // replaceState: switching tabs should not flood the history.
-    history.replaceState(null, '', next === 'kommentare' ? window.location.pathname : `#${next}`)
+    // Keep path and query (e.g. the dev-only ?db=test), only swap the hash.
+    const base = window.location.pathname + window.location.search
+    history.replaceState(null, '', next === 'kommentare' ? base : `${base}#${next}`)
     setTab(next)
   }, [])
 

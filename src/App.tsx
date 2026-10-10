@@ -4,13 +4,14 @@ import type { RefreshResult } from './api/refresh'
 import { applyRefresh, clearAll, loadDataset, openDb, saveDataset } from './db/repository'
 import { DB_NAME, type CommentScopeDb } from './db/schema'
 import { Dashboard } from './features/dashboard/Dashboard'
-import { Onboarding } from './features/onboarding/Onboarding'
+import { Onboarding, type ImportMode } from './features/onboarding/Onboarding'
+import type { MergeSummary } from './lib/merge'
 import type { Dataset } from './model/dataset'
 
 type View =
   | { kind: 'loading' }
   /** `previous` is the stored dataset the user can return to while importing a new one. */
-  | { kind: 'onboarding'; previous: Dataset | null }
+  | { kind: 'onboarding'; previous: Dataset | null; mode: ImportMode }
   | { kind: 'list'; dataset: Dataset }
 
 const NO_STORAGE =
@@ -31,6 +32,7 @@ const SAVE_FAILED = 'Die Daten konnten nicht gespeichert werden. Sie bleiben bis
 function App() {
   const [view, setView] = useState<View>({ kind: 'loading' })
   const [storageWarning, setStorageWarning] = useState<string>()
+  const [mergeNotice, setMergeNotice] = useState<MergeSummary>()
   const dbRef = useRef<CommentScopeDb | null>(null)
 
   // Boot: open IndexedDB and go straight to the list if data exists.
@@ -45,7 +47,7 @@ function App() {
       }
       dbRef.current = db
       if (!db) setStorageWarning(NO_STORAGE)
-      setView(dataset ? { kind: 'list', dataset } : { kind: 'onboarding', previous: null })
+      setView(dataset ? { kind: 'list', dataset } : { kind: 'onboarding', previous: null, mode: 'replace' })
     })()
     return () => {
       cancelled = true
@@ -58,7 +60,8 @@ function App() {
     window.scrollTo({ top: 0 })
   }, [view.kind])
 
-  async function handleImported(dataset: Dataset) {
+  async function handleImported(dataset: Dataset, summary?: MergeSummary) {
+    setMergeNotice(summary)
     setView({ kind: 'list', dataset })
     const db = dbRef.current
     if (!db) return
@@ -84,7 +87,8 @@ function App() {
   async function handleDeleteAll() {
     const db = dbRef.current
     if (db) await clearAll(db).catch(() => undefined)
-    setView({ kind: 'onboarding', previous: null })
+    setMergeNotice(undefined)
+    setView({ kind: 'onboarding', previous: null, mode: 'replace' })
   }
 
   return (
@@ -97,6 +101,8 @@ function App() {
       {view.kind === 'onboarding' && (
         <Onboarding
           onDone={handleImported}
+          existing={view.previous ?? undefined}
+          initialMode={view.mode}
           onCancel={view.previous ? () => setView({ kind: 'list', dataset: view.previous as Dataset }) : undefined}
         />
       )}
@@ -106,7 +112,9 @@ function App() {
           key={view.dataset.meta.importedAt}
           dataset={view.dataset}
           storageWarning={storageWarning}
-          onNewImport={() => setView({ kind: 'onboarding', previous: view.dataset })}
+          onNewImport={(mode) => setView({ kind: 'onboarding', previous: view.dataset, mode })}
+          mergeNotice={mergeNotice}
+          onDismissNotice={() => setMergeNotice(undefined)}
           onDeleteAll={handleDeleteAll}
           onRefreshed={handleRefreshed}
         />

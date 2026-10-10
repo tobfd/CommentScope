@@ -16,6 +16,8 @@ export type Filters = {
   statuses: CommentStatus[]
   /** Empty = all channels. */
   channelIds: string[]
+  /** Only comments that are no longer in the latest Takeout export. */
+  missingOnly?: boolean
 }
 
 export const EMPTY_FILTERS: Filters = { kinds: [], statuses: [], channelIds: [] }
@@ -45,6 +47,7 @@ export function applyFilters(views: readonly CommentView[], filters: Filters, ti
     if (kinds.size && !kinds.has(comment.kind)) return false
     if (statuses.size && !statuses.has(comment.status)) return false
     if (channels.size && !(video && channels.has(video.channelId))) return false
+    if (filters.missingOnly && !comment.missingFromExportSince) return false
 
     if (filters.from || filters.to) {
       const day = localDate(comment.createdAt, timeZone)
@@ -68,7 +71,8 @@ export function activeFilterCount(filters: Filters): number {
     (likesFilterActive(filters) ? 1 : 0) +
     filters.kinds.length +
     filters.statuses.length +
-    filters.channelIds.length
+    filters.channelIds.length +
+    (filters.missingOnly ? 1 : 0)
   )
 }
 
@@ -122,6 +126,9 @@ export function filterChips(filters: Filters, channelNames: ReadonlyMap<string, 
       label: STATUS_LABEL[status],
       remove: (f) => ({ ...f, statuses: f.statuses.filter((s) => s !== status) }),
     })
+  }
+  if (filters.missingOnly) {
+    chips.push({ id: 'missing', label: 'Nicht mehr im Export', remove: (f) => ({ ...f, missingOnly: undefined }) })
   }
   for (const channelId of filters.channelIds) {
     chips.push({
