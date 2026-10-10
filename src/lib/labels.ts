@@ -34,11 +34,11 @@ export const API_ERROR_MESSAGE: Record<YouTubeErrorCode, ErrorMessage> = {
   },
   keyRestricted: {
     title: 'Der API-Key darf diese API nicht verwenden.',
-    hint: 'In der Cloud Console unter „API-Einschränkungen“ die YouTube Data API v3 erlauben. Bei einer Website-Einschränkung muss diese Adresse freigegeben sein.',
+    hint: 'In der Cloud Console unter „APIs & Services“ → „Credentials“ beim Key unter „API restrictions“ die YouTube Data API v3 erlauben. Bei „Application restrictions: Websites“ muss diese Adresse freigegeben sein.',
   },
   apiNotEnabled: {
     title: 'Die YouTube Data API v3 ist für dieses Projekt nicht aktiviert.',
-    hint: 'In der Google Cloud Console unter „APIs & Dienste → Bibliothek“ die YouTube Data API v3 aktivieren und ein paar Minuten warten.',
+    hint: 'In der Google Cloud Console unter „APIs & Services“ → „Library“ die YouTube Data API v3 mit „Enable“ aktivieren und ein paar Minuten warten.',
   },
   quotaExceeded: {
     title: 'Das Tageskontingent der API ist aufgebraucht.',

@@ -31,7 +31,7 @@ Google's "My Activity → YouTube comments" page is the only built-in overview o
 
 ### 3.1 Google Takeout (base data) — VERIFIED against a real export (Oct 2026)
 
-**How to export:** takeout.google.com → deselect all → select "YouTube und YouTube Music" → content options: only "Kommentare" → format CSV → export as ZIP.
+**How to export:** takeout.google.com → deselect all → select "YouTube und YouTube Music" → click "Alle YouTube-Daten eingeschlossen" → "Alle abwählen" → tick only "Kommentare" → export as ZIP. Comments are always exported as CSV; the format cannot be changed there.
 
 **ZIP layout (German export):**
 ```
@@ -259,6 +259,7 @@ data/          your real Takeout ZIP (gitignored)
 ## 7. Security / privacy
 - API key only in the browser (`localStorage`), never committed
 - Restrict the key in Google Cloud Console to **YouTube Data API v3** (and to the HTTP referrer if hosted)
+- Key setup as shown in the app (Cloud Console labels in English): console.cloud.google.com → create/select project → APIs & Services → Library → "YouTube Data API v3" → Enable → APIs & Services → Credentials → Create credentials → API key → API restrictions: Restrict key → YouTube Data API v3. Application restrictions: None for local use; optionally Websites with your own domain when hosted
 - No analytics, no third-party requests besides Google APIs and the thumbnail CDN
 - `data/` and any real export are gitignored
 

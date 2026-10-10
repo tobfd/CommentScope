@@ -83,21 +83,28 @@ export function KeyStep({ apiKey, onChange, test, onTest, onForget, remembered }
           Wie bekomme ich einen Key?
         </summary>
         <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted marker:text-faint">
+          {/* Cloud Console labels are quoted in English, as the console shows them. */}
           <li>
-            In der{' '}
             <a
-              href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+              href="https://console.cloud.google.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-accent underline-offset-2 hover:underline"
             >
-              Google Cloud Console
+              console.cloud.google.com
             </a>{' '}
-            ein Projekt anlegen und die „YouTube Data API v3“ aktivieren.
+            öffnen und ein Projekt anlegen oder auswählen.
           </li>
-          <li>Unter „APIs & Dienste → Anmeldedaten“ einen API-Schlüssel erstellen.</li>
-          <li>Den Schlüssel auf die YouTube Data API v3 einschränken. Kostenlos, keine Anmeldung bei YouTube nötig.</li>
+          <li>„APIs & Services“ → „Library“ → „YouTube Data API v3“ → „Enable“.</li>
+          <li>„APIs & Services“ → „Credentials“.</li>
+          <li>Oben auf „Create credentials“ → „API key“.</li>
+          <li>Bei „API restrictions“: „Restrict key“ → „YouTube Data API v3“ auswählen.</li>
+          <li>
+            „Application restrictions“ auf „None“ lassen (lokal). Für eine gehostete Version optional „Websites“ mit der
+            eigenen Domain.
+          </li>
         </ol>
+        <p className="mt-2 text-xs text-faint">Kostenlos, keine Anmeldung bei YouTube nötig.</p>
       </details>
     </div>
   )

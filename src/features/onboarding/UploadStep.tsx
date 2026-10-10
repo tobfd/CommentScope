@@ -135,8 +135,9 @@ function TakeoutHelp() {
           öffnen und „Auswahl aufheben“ klicken.
         </li>
         <li>„YouTube und YouTube Music“ auswählen.</li>
-        <li>„Alle YouTube-Daten enthalten“ → nur „Kommentare“ anhaken.</li>
-        <li>„Mehrere Formate“ → bei Kommentaren „CSV“ wählen.</li>
+        <li>
+          Auf „Alle YouTube-Daten eingeschlossen“ klicken, „Alle abwählen“ und nur „Kommentare“ anhaken.
+        </li>
         <li>Export als ZIP erstellen, herunterladen und hier ablegen. Entpacken ist nicht nötig.</li>
       </ol>
     </details>
