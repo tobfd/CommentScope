@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { RefreshResult } from './api/refresh'
 import { applyRefresh, clearAll, loadDataset, openDb, saveDataset } from './db/repository'
 import { DB_NAME, type CommentScopeDb } from './db/schema'
+import { LegalFooter } from './components/LegalFooter'
 import { Dashboard } from './features/dashboard/Dashboard'
 import { Onboarding, type ImportMode } from './features/onboarding/Onboarding'
 import type { MergeSummary } from './lib/merge'
@@ -92,34 +93,37 @@ function App() {
   }
 
   return (
-    <main className="min-h-dvh">
-      {view.kind === 'loading' && (
-        <div className="grid min-h-dvh place-items-center" aria-busy>
-          <LoaderCircle className="size-6 animate-spin text-faint" aria-label="Lädt" />
-        </div>
-      )}
-      {view.kind === 'onboarding' && (
-        <Onboarding
-          onDone={handleImported}
-          existing={view.previous ?? undefined}
-          initialMode={view.mode}
-          onCancel={view.previous ? () => setView({ kind: 'list', dataset: view.previous as Dataset }) : undefined}
-        />
-      )}
-      {view.kind === 'list' && (
-        <Dashboard
-          // A new import starts with fresh filters, search and sort.
-          key={view.dataset.meta.importedAt}
-          dataset={view.dataset}
-          storageWarning={storageWarning}
-          onNewImport={(mode) => setView({ kind: 'onboarding', previous: view.dataset, mode })}
-          mergeNotice={mergeNotice}
-          onDismissNotice={() => setMergeNotice(undefined)}
-          onDeleteAll={handleDeleteAll}
-          onRefreshed={handleRefreshed}
-        />
-      )}
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <main className="flex-1">
+        {view.kind === 'loading' && (
+          <div className="grid min-h-dvh place-items-center" aria-busy>
+            <LoaderCircle className="size-6 animate-spin text-faint" aria-label="Lädt" />
+          </div>
+        )}
+        {view.kind === 'onboarding' && (
+          <Onboarding
+            onDone={handleImported}
+            existing={view.previous ?? undefined}
+            initialMode={view.mode}
+            onCancel={view.previous ? () => setView({ kind: 'list', dataset: view.previous as Dataset }) : undefined}
+          />
+        )}
+        {view.kind === 'list' && (
+          <Dashboard
+            // A new import starts with fresh filters, search and sort.
+            key={view.dataset.meta.importedAt}
+            dataset={view.dataset}
+            storageWarning={storageWarning}
+            onNewImport={(mode) => setView({ kind: 'onboarding', previous: view.dataset, mode })}
+            mergeNotice={mergeNotice}
+            onDismissNotice={() => setMergeNotice(undefined)}
+            onDeleteAll={handleDeleteAll}
+            onRefreshed={handleRefreshed}
+          />
+        )}
+      </main>
+      {view.kind !== 'loading' && <LegalFooter />}
+    </div>
   )
 }
 

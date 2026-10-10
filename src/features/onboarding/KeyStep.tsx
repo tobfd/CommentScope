@@ -78,6 +78,13 @@ export function KeyStep({ apiKey, onChange, test, onTest, onForget, remembered }
         )}
       </div>
 
+      {/* Required by the YouTube API Services policies: link the YouTube ToS and Google's privacy policy. */}
+      <p className="text-xs text-faint">
+        CommentScope nutzt die YouTube API Services. Mit der Nutzung stimmst du den{' '}
+        <ExternalTextLink href="https://www.youtube.com/t/terms">YouTube-Nutzungsbedingungen</ExternalTextLink> zu, es
+        gilt die <ExternalTextLink href="https://policies.google.com/privacy">Datenschutzerklärung von Google</ExternalTextLink>.
+      </p>
+
       <details className="rounded-xl bg-raised/40 px-4 py-3 text-sm">
         <summary className="cursor-pointer font-medium text-muted transition-colors hover:text-fg">
           Wie bekomme ich einen Key?
@@ -107,5 +114,13 @@ export function KeyStep({ apiKey, onChange, test, onTest, onForget, remembered }
         <p className="mt-2 text-xs text-faint">Kostenlos, keine Anmeldung bei YouTube nötig.</p>
       </details>
     </div>
+  )
+}
+
+function ExternalTextLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">
+      {children}
+    </a>
   )
 }
