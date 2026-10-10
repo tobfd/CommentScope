@@ -1,12 +1,16 @@
-import type { Comment, Video } from '../model/types'
+import type { Comment, LikeSnapshot, Video } from '../model/types'
 
-export type SortKey = 'likes' | 'date' | 'replies' | 'length'
+export type SortKey = 'likes' | 'date' | 'replies' | 'length' | 'growth'
 export type SortDir = 'asc' | 'desc'
 
 /** A comment together with the video it belongs to (if known). */
 export type CommentView = {
   comment: Comment
   video?: Video
+  /** Like history of this comment, oldest first. */
+  snapshots?: readonly LikeSnapshot[]
+  /** Like growth in the selected window (see lib/history.ts); undefined = nothing to compare. */
+  growth?: number
 }
 
 export function textLength(text: string): number {
@@ -26,6 +30,8 @@ function sortValue(view: CommentView, key: SortKey): number | undefined {
       return Date.parse(comment.createdAt)
     case 'length':
       return textLength(comment.text)
+    case 'growth':
+      return view.growth
   }
 }
 

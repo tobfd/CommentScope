@@ -6,6 +6,7 @@ import { BATCH_SIZE, createYouTubeClient } from '../../api/youtubeClient'
 import { Logo } from '../../components/Logo'
 import { Button } from '../../components/ui'
 import { cx } from '../../lib/cx'
+import { groupSnapshots, snapshotsForRun } from '../../lib/history'
 import { clearStoredKey, initialKey, loadStoredKey, storeKey } from '../../lib/apiKey'
 import { API_ERROR_MESSAGE } from '../../lib/labels'
 import type { Dataset } from '../../model/dataset'
@@ -149,6 +150,8 @@ export function Onboarding({ onDone, onCancel }: Props) {
       },
       comments,
       videos,
+      // First like observation of every fetched comment starts its history.
+      snapshots: groupSnapshots(snapshotsForRun(new Map(), comments)),
     })
   }
 

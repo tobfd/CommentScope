@@ -1,7 +1,7 @@
 import { LoaderCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { clearAll, loadDataset, openDb, saveDataset } from './db/repository'
-import type { CommentScopeDb } from './db/schema'
+import { DB_NAME, type CommentScopeDb } from './db/schema'
 import { Dashboard } from './features/dashboard/Dashboard'
 import { Onboarding } from './features/onboarding/Onboarding'
 import type { Dataset } from './model/dataset'
@@ -14,6 +14,17 @@ type View =
 
 const NO_STORAGE =
   'Dieser Browser erlaubt hier keine lokale Speicherung (z. B. privates Fenster). Die Daten gehen beim Neuladen verloren.'
+
+/**
+ * Dev only: `?db=test` uses a separate database (e.g. for fixture data), so manual tests never
+ * touch the real one. `import.meta.env.DEV` is false in production builds, so this is removed there.
+ */
+function databaseName(): string | undefined {
+  if (!import.meta.env.DEV) return undefined
+  const name = new URLSearchParams(window.location.search).get('db')
+  return name && /^[a-z0-9-]{1,32}$/.test(name) ? `${DB_NAME}-${name}` : undefined
+}
+
 const SAVE_FAILED = 'Die Daten konnten nicht gespeichert werden. Sie bleiben bis zum Neuladen verfügbar.'
 
 function App() {
@@ -25,7 +36,7 @@ function App() {
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const db = await openDb()
+      const db = await openDb(databaseName())
       const dataset = db ? await loadDataset(db).catch(() => null) : null
       if (cancelled) {
         db?.close()

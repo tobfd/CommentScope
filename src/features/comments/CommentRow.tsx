@@ -1,8 +1,10 @@
 import { ExternalLink, ListMusic, MessageCircle, Megaphone, ThumbsUp, VideoOff } from 'lucide-react'
 import { memo, type ReactNode } from 'react'
+import { Sparkline } from '../../components/Sparkline'
 import { Badge, type Tone } from '../../components/ui'
 import { cx } from '../../lib/cx'
 import { formatDateTime, formatNumber } from '../../lib/format'
+import { sparkline } from '../../lib/history'
 import { KIND_LABEL, STATUS_HINT, STATUS_LABEL } from '../../lib/labels'
 import { channelUrl, commentUrl, contextUrl } from '../../lib/links'
 import type { CommentView } from '../../lib/sortSearch'
@@ -26,13 +28,17 @@ type RowProps = {
   enriched: boolean
   /** False when no video metadata was fetched (API skipped or run aborted early). */
   videosLoaded: boolean
+  /** Describes the growth window for the "+N" badge, e.g. "seit letztem Abruf". */
+  growthLabel?: string
 }
 
-export const CommentRow = memo(function CommentRow({ view, enriched, videosLoaded }: RowProps) {
+export const CommentRow = memo(function CommentRow({ view, enriched, videosLoaded, growthLabel }: RowProps) {
   const { comment } = view
   const href = commentUrl(comment)
   const context = contextUrl(comment)
   const hasLikes = comment.status === 'ok'
+  const spark = hasLikes ? sparkline(view.snapshots, comment.lastFetchedAt) : undefined
+  const growth = view.growth
 
   return (
     <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3 rounded-2xl border border-line bg-surface p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4 sm:p-4">
@@ -44,6 +50,12 @@ export const CommentRow = memo(function CommentRow({ view, enriched, videosLoade
           {comment.status !== 'ok' && (enriched || comment.status !== 'pending') && (
             <Badge tone={STATUS_TONE[comment.status]} title={STATUS_HINT[comment.status]}>
               {STATUS_LABEL[comment.status]}
+            </Badge>
+          )}
+          {growth !== undefined && growth !== 0 && (
+            <Badge tone={growth > 0 ? 'ok' : 'neutral'} title={`Likes ${growthLabel ?? ''}`.trim()}>
+              {growth > 0 ? '+' : '−'}
+              {formatNumber(Math.abs(growth))} {growthLabel}
             </Badge>
           )}
           <time dateTime={comment.createdAt} className="tabular ml-0.5">
@@ -67,6 +79,7 @@ export const CommentRow = memo(function CommentRow({ view, enriched, videosLoade
             emptyHint={STATUS_HINT[comment.status]}
             strong
           />
+          {spark && <Sparkline points={spark} />}
           {comment.replyCount !== undefined && (
             <Metric icon={<MessageCircle className="size-4" aria-hidden />} value={comment.replyCount} label="Antworten" />
           )}

@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
 import {
   channelRanking,
   MIN_SAMPLE,
@@ -12,6 +12,7 @@ import {
   type TimeBucket,
 } from '../../lib/aggregate'
 import { cx } from '../../lib/cx'
+import { totalLikesOverTime, type SnapshotHistory, type TotalPoint } from '../../lib/history'
 import { formatCompactDecimal, formatDateTime, formatNumber } from '../../lib/format'
 import { commentUrl } from '../../lib/links'
 import type { CommentView } from '../../lib/sortSearch'
@@ -19,7 +20,11 @@ import { ChartCard, HatchPattern, TooltipBox } from './ChartParts'
 import { hoveredRow, sampleAwareBar, svgId } from './chartUtils'
 import { CHART, TICK } from './chartTheme'
 
-type Props = { views: CommentView[] }
+type Props = {
+  views: CommentView[]
+  history: SnapshotHistory
+  lastFetchedAt?: string
+}
 
 const MONTH_FORMAT = new Intl.DateTimeFormat('de-DE', { month: 'short', year: '2-digit' })
 const MONTH_LONG = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' })
@@ -32,13 +37,17 @@ function monthDate(month: string): Date {
 const GRID = <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
 
 /** Statistics tab (lazy-loaded with Recharts). Everything is computed from the visible comments. */
-export default function StatsTab({ views }: Props) {
+export default function StatsTab({ views, history, lastFetchedAt }: Props) {
   const comments = useMemo(() => views.map((v) => v.comment), [views])
   const hasLikeData = comments.some((c) => c.status === 'ok')
 
   const top = useMemo(() => topComments(views, 10), [views])
   const months = useMemo(() => monthlySeries(comments), [comments])
   const channels = useMemo(() => channelRanking(views, 10), [views])
+  const totals = useMemo(
+    () => totalLikesOverTime(history, comments.map((c) => c.id), lastFetchedAt),
+    [history, comments, lastFetchedAt],
+  )
 
   if (views.length === 0) {
     return <p className="mt-12 text-center text-muted">Keine Kommentare in der Auswahl.</p>
@@ -46,6 +55,8 @@ export default function StatsTab({ views }: Props) {
 
   return (
     <div className="space-y-4">
+      {hasLikeData && <TotalsChart data={totals} />}
+
       {hasLikeData && <TopComments top={top} />}
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -68,6 +79,69 @@ export default function StatsTab({ views }: Props) {
         </p>
       )}
     </div>
+  )
+}
+
+const DAY = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' })
+const DAY_TIME = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
+
+function TotalsChart({ data }: { data: TotalPoint[] }) {
+  const points = data.map((p) => ({ ...p, t: Date.parse(p.at) }))
+  const distinctFetches = points.length
+  return (
+    <ChartCard
+      title="Likes gesamt über die Zeit"
+      subtitle="Summe der Likes der ausgewählten Kommentare, gemessen bei jedem Abruf"
+      footnote={
+        distinctFetches < 2
+          ? 'Der Verlauf erscheint ab dem zweiten Abruf mit Änderungen. Über „Likes aktualisieren“ kommen neue Messpunkte dazu.'
+          : 'Später importierte Kommentare zählen erst ab ihrem ersten Abruf mit.'
+      }
+    >
+      {distinctFetches < 2 ? (
+        <p className="tabular text-2xl font-semibold">
+          {formatNumber(points[0]?.likes ?? 0)}
+          <span className="ml-2 text-sm font-normal text-faint">
+            {points[0] ? `am ${DAY_TIME.format(points[0].t)}` : ''}
+          </span>
+        </p>
+      ) : (
+        <AreaChart responsive data={points} style={{ width: '100%', height: 200 }} margin={{ top: 8, right: 16, bottom: 0, left: -6 }}>
+          {GRID}
+          <XAxis
+            dataKey="t"
+            type="number"
+            scale="time"
+            domain={['dataMin', 'dataMax']}
+            tick={TICK}
+            tickLine={false}
+            axisLine={{ stroke: CHART.grid }}
+            tickFormatter={(t: number) => DAY.format(t)}
+            minTickGap={24}
+          />
+          <YAxis tick={TICK} tickLine={false} axisLine={false} width={52} tickFormatter={formatNumber} domain={['auto', 'auto']} />
+          <Tooltip
+            cursor={{ stroke: CHART.axis, strokeDasharray: '3 3' }}
+            content={(props: TooltipContentProps) => {
+              const row = hoveredRow<TotalPoint & { t: number }>(props)
+              if (!row) return null
+              return <TooltipBox title={DAY_TIME.format(row.t)} rows={[['Likes gesamt', formatNumber(row.likes)]]} />
+            }}
+          />
+          {/* Linear between fetches: likes accrue over time, the values are only known at fetches. */}
+          <Area
+            type="linear"
+            dataKey="likes"
+            stroke={CHART.bar}
+            strokeWidth={2}
+            fill={CHART.bar}
+            fillOpacity={0.12}
+            dot={{ r: 3, fill: CHART.bar, strokeWidth: 0 }}
+            activeDot={{ r: 4 }}
+          />
+        </AreaChart>
+      )}
+    </ChartCard>
   )
 }
 

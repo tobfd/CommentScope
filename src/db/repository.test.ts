@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Dataset } from '../model/dataset'
 import type { Comment } from '../model/types'
-import { clearAll, loadDataset, openDb, saveDataset } from './repository'
+import { applyRefresh, clearAll, loadDataset, openDb, saveDataset } from './repository'
 import type { CommentScopeDb } from './schema'
 
 let counter = 0
@@ -36,6 +36,7 @@ function dataset(fileName: string, comments: Comment[]): Dataset {
     },
     comments,
     videos: new Map([['vid1', { id: 'vid1', title: 'T', channelId: 'UC1', channelTitle: 'C', thumbnailUrl: 'u' }]]),
+    snapshots: new Map(),
   }
 }
 
@@ -80,6 +81,37 @@ describe('repository', () => {
     const loaded = await loadDataset(db)
     expect(loaded?.meta.fileName).toBe('old.zip')
     expect(loaded?.comments.map((c) => c.id)).toEqual(['old'])
+  })
+
+  it('stores snapshots and appends new ones on refresh, keeping the history', async () => {
+    const db = await freshDb()
+    const c = comment('a', '2024-01-01T00:00:00.000Z', { likeCount: 5, lastFetchedAt: 'T1' })
+    await saveDataset(db, {
+      ...dataset('a.zip', [c]),
+      snapshots: new Map([['a', [{ commentId: 'a', at: 'T1', likeCount: 5 }]]]),
+    })
+    const loaded = await loadDataset(db)
+    if (!loaded) throw new Error('not loaded')
+
+    await applyRefresh(db, {
+      comments: [{ ...c, likeCount: 9, lastFetchedAt: 'T2' }],
+      videos: [],
+      snapshots: [{ commentId: 'a', at: 'T2', likeCount: 9 }],
+      meta: { ...loaded.meta, lastFetchedAt: 'T2', quotaUsed: 40 },
+    })
+
+    const after = await loadDataset(db)
+    expect(after?.comments[0]?.likeCount).toBe(9)
+    expect(after?.snapshots.get('a')?.map((s) => [s.at, s.likeCount])).toEqual([
+      ['T1', 5],
+      ['T2', 9],
+    ])
+    expect(after?.meta).toMatchObject({ lastFetchedAt: 'T2', quotaUsed: 40 })
+    expect(after?.videos.size).toBe(1)
+
+    // Saving a loaded dataset again (snapshots carry ids) must not fail on duplicate keys.
+    if (after) await saveDataset(db, after)
+    expect((await loadDataset(db))?.snapshots.get('a')).toHaveLength(2)
   })
 
   it('clears everything', async () => {

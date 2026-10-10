@@ -11,12 +11,13 @@ type Props = {
   groups: VideoGroup[]
   enriched: boolean
   videosLoaded: boolean
+  growthLabel?: string
 }
 
 /** Renders groups lazily in pages, since there can be a few hundred of them. */
 const PAGE = 60
 
-export function ByVideoTab({ groups, enriched, videosLoaded }: Props) {
+export function ByVideoTab({ groups, enriched, videosLoaded, growthLabel }: Props) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const [limit, setLimit] = useState(PAGE)
 
@@ -43,6 +44,7 @@ export function ByVideoTab({ groups, enriched, videosLoaded }: Props) {
               onToggle={() => toggle(group.key)}
               enriched={enriched}
               videosLoaded={videosLoaded}
+              growthLabel={growthLabel}
             />
           </li>
         ))}
@@ -66,12 +68,14 @@ const GroupCard = memo(function GroupCard({
   onToggle,
   enriched,
   videosLoaded,
+  growthLabel,
 }: {
   group: VideoGroup
   open: boolean
   onToggle: () => void
   enriched: boolean
   videosLoaded: boolean
+  growthLabel?: string
 }) {
   const first = group.views[0]?.comment
   const href = first ? contextUrl(first) : undefined
@@ -169,7 +173,7 @@ const GroupCard = memo(function GroupCard({
         <ul className="space-y-2 border-t border-line bg-canvas/40 p-2 sm:p-3">
           {sorted.map((view) => (
             <li key={view.comment.id}>
-              <CommentRow view={view} enriched={enriched} videosLoaded={videosLoaded} />
+              <CommentRow view={view} enriched={enriched} videosLoaded={videosLoaded} growthLabel={growthLabel} />
             </li>
           ))}
           {href && (

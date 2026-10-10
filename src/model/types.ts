@@ -32,6 +32,22 @@ export type Comment = {
   updatedAt?: string
   status: CommentStatus
   lastFetchedAt?: string
+  /**
+   * Set when a later (merged) Takeout export no longer contained this comment, most likely
+   * because you deleted it. ISO timestamp of that import; cleared if it shows up again.
+   */
+  missingFromExportSince?: string
+}
+
+/** One observed like/reply count. Only written when a value changed (SPEC.md §6). */
+export type LikeSnapshot = {
+  /** Auto-increment key in IndexedDB; absent before saving. */
+  id?: number
+  commentId: string
+  /** ISO timestamp of the fetch that observed the values. */
+  at: string
+  likeCount: number
+  replyCount?: number
 }
 
 export type Video = {

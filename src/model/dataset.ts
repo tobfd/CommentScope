@@ -1,4 +1,4 @@
-import type { Comment, Video } from './types'
+import type { Comment, LikeSnapshot, Video } from './types'
 
 /** Metadata of the current import. */
 export type ImportMeta = {
@@ -22,4 +22,6 @@ export type Dataset = {
   meta: ImportMeta
   comments: Comment[]
   videos: Map<string, Video>
+  /** Like history per comment ID, oldest first. */
+  snapshots: Map<string, LikeSnapshot[]>
 }

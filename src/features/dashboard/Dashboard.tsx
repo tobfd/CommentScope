@@ -12,6 +12,7 @@ import {
   type Filters,
 } from '../../lib/filters'
 import { formatNumber } from '../../lib/format'
+import { hasHistory, likeGrowth, type GrowthWindow } from '../../lib/history'
 import { searchComments, sortComments, type CommentView, type SortDir, type SortKey } from '../../lib/sortSearch'
 import { computeStats } from '../../lib/stats'
 import type { Dataset } from '../../model/dataset'
@@ -34,6 +35,14 @@ const COMMENT_SORTS: SortOption<SortKey>[] = [
   { key: 'date', label: 'Datum' },
   { key: 'replies', label: 'Antworten', short: 'Antw.' },
   { key: 'length', label: 'Länge' },
+]
+
+const GROWTH_SORT: SortOption<SortKey> = { key: 'growth', label: 'Zuwachs', short: 'Zuw.' }
+
+const GROWTH_WINDOWS: { key: GrowthWindow; label: string; badge: string }[] = [
+  { key: 'lastFetch', label: 'seit letztem Abruf', badge: 'seit letztem Abruf' },
+  { key: '7d', label: '7 Tage', badge: 'in 7 Tagen' },
+  { key: '30d', label: '30 Tage', badge: 'in 30 Tagen' },
 ]
 
 const GROUP_SORTS: SortOption<GroupSortKey>[] = [
@@ -62,14 +71,22 @@ function countBy<K extends string>(keys: readonly K[], values: K[]): Record<K, n
 }
 
 export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll }: Props) {
-  const views = useMemo<CommentView[]>(
-    () =>
-      dataset.comments.map((comment) => ({
+  const [growthWindow, setGrowthWindow] = useState<GrowthWindow>('lastFetch')
+  const withHistory = useMemo(() => hasHistory(dataset.snapshots), [dataset])
+  // Reference time for the 7/30-day windows; fixed per mount, which is precise enough for days.
+  const [now] = useState(() => new Date())
+  const views = useMemo<CommentView[]>(() => {
+    return dataset.comments.map((comment) => {
+      const snapshots = dataset.snapshots.get(comment.id)
+      return {
         comment,
         video: comment.videoId ? dataset.videos.get(comment.videoId) : undefined,
-      })),
-    [dataset],
-  )
+        snapshots,
+        growth: likeGrowth(snapshots, comment, growthWindow, now),
+      }
+    })
+  }, [dataset, growthWindow, now])
+  const growthLabel = GROWTH_WINDOWS.find((w) => w.key === growthWindow)?.badge
   const videosLoaded = dataset.videos.size > 0
   const enriched = dataset.meta.enriched
 
@@ -126,7 +143,7 @@ export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll }:
   const resetFilters = () => setFilters(EMPTY_FILTERS)
 
   const commentSortControl: SortControl<SortKey> = {
-    options: COMMENT_SORTS,
+    options: withHistory ? [...COMMENT_SORTS, GROWTH_SORT] : COMMENT_SORTS,
     ...commentSort,
     onChange: (key, dir) => setCommentSort({ key, dir }),
   }
@@ -249,13 +266,18 @@ export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll }:
           {selection.length === 0 ? (
             empty
           ) : tab === 'kommentare' ? (
+            <>
+            {withHistory && (
+              <GrowthWindowPicker value={growthWindow} onChange={setGrowthWindow} />
+            )}
             <ul className="mt-1 space-y-3">
               {sortedComments.map((view) => (
                 <li key={view.comment.id}>
-                  <CommentRow view={view} enriched={enriched} videosLoaded={videosLoaded} />
+                  <CommentRow view={view} enriched={enriched} videosLoaded={videosLoaded} growthLabel={growthLabel} />
                 </li>
               ))}
             </ul>
+            </>
           ) : tab === 'statistik' ? (
             <Suspense
               fallback={
@@ -264,12 +286,33 @@ export function Dashboard({ dataset, storageWarning, onNewImport, onDeleteAll }:
                 </div>
               }
             >
-              <StatsTab views={selection} />
+              <StatsTab views={selection} history={dataset.snapshots} lastFetchedAt={dataset.meta.lastFetchedAt} />
             </Suspense>
           ) : (
-            <ByVideoTab groups={groups} enriched={enriched} videosLoaded={videosLoaded} />
+            <ByVideoTab groups={groups} enriched={enriched} videosLoaded={videosLoaded} growthLabel={growthLabel} />
           )}
         </section>
+      </div>
+    </div>
+  )
+}
+
+function GrowthWindowPicker({ value, onChange }: { value: GrowthWindow; onChange: (value: GrowthWindow) => void }) {
+  return (
+    <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-faint">
+      <span>Zuwachs:</span>
+      <div role="group" aria-label="Zeitraum für Zuwachs" className="flex rounded-lg border border-line bg-surface p-0.5">
+        {GROWTH_WINDOWS.map((w) => (
+          <button
+            key={w.key}
+            type="button"
+            aria-pressed={value === w.key}
+            onClick={() => onChange(w.key)}
+            className={cx('rounded-md px-2.5 py-1', value === w.key ? 'bg-raised font-medium text-fg' : 'text-muted hover:text-fg')}
+          >
+            {w.label}
+          </button>
+        ))}
       </div>
     </div>
   )
