@@ -35,7 +35,7 @@ describe('parseCommentText', () => {
   })
 
   it('strips zero-width spaces and drops segments that become empty', () => {
-    const result = parseCommentText('{"text":"​"},{"text":"a​b"}')
+    const result = parseCommentText('{"text":"\u200B"},{"text":"a\u200Bb"}')
     expect(result.segments).toEqual([{ type: 'text', text: 'ab' }])
     expect(result.text).toBe('ab')
   })

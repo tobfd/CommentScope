@@ -87,15 +87,22 @@ Flatten to plain text by concatenating `text` (strip `​`). Optionally keep seg
 | `videos.list?part=snippet,statistics&id=…` | video title, channel name, thumbnail, views | 50 IDs | 1 / call |
 
 Real export: 329 comments + 290 videos ≈ 7 + 6 + 6 = **~20 quota units** per full refresh, against a 10,000/day default quota.
+**Measured (Oct 2026): 19 units** (7 × comments.list for 320 supported comments, 6 × commentThreads.list for 256 top-level comments, 6 × videos.list for 290 videos).
 
 Implementation notes:
 - IDs missing from a response mean the comment or video is deleted, private or held for review → status `unavailable`. That's not an error.
 - Handle `403 quotaExceeded`, `400 keyInvalid` and network errors with clear messages; retry with backoff only on 5xx and network errors.
 - Requests go directly from the browser to `https://www.googleapis.com/youtube/v3/…?key=…` (CORS is supported).
+- Requests use `fields=` to shrink responses (no quota effect). Every request sent counts 1 unit, retries included.
+- A non-fatal 4xx on a batch (e.g. one malformed ID) splits the batch until the bad ID is isolated; only that ID gets status `error`.
+- `commentThreads.list` is only called for top-level comments that `comments.list` returned.
+- Implementation: `src/api/youtubeClient.ts`, `src/api/enrich.ts`. Real-data check: `npm run check:api` (aggregates only).
+
+**Reference results from the real export (Oct 2026):** 305 ok, 15 unavailable (9 comments, 6 replies), 9 unsupported (8 post, 1 playlist), 0 errors. 282 of 290 videos returned. Likes: sum 2705, max 463, median 1; 230 of 305 comments have ≥1 like.
 
 ### 3.3 Known limitations (show these honestly in the UI)
 - **Creator hearts and pinned status are not exposed by the official API.** Out of scope.
-- **Community-post and playlist comments:** whether `comments.list?id=` returns them is untested. Try it; if nothing comes back, mark them `unsupported` (text and date only, no likes).
+- **Community-post and playlist comments are not supported by the API** (verified Oct 2026: `comments.list?id=` returned 0/8 post and 0/1 playlist comments, `commentThreads.list?id=` likewise 0/8 and 0/1). They are no longer requested and get status `unsupported` (text and date only, no likes). This applies to every comment with a `postId` or `playlistId`, replies included. `npm run check:api` still probes them directly, so a future API change shows up.
 - Takeout is a snapshot: new comments need a new export. Likes can be refreshed anytime via the API.
 
 ## 4. Features
@@ -223,8 +230,10 @@ type LikeSnapshot = { commentId: string; at: string; likeCount: number }; // v0.
 
 ```
 src/
+  model/       types.ts (data model above)
   import/      zipReader.ts, takeoutParser.ts, commentText.ts (+ *.test.ts)
-  api/         youtubeClient.ts (batching, errors, quota counter)
+  api/         youtubeClient.ts (batching, errors, quota counter), enrich.ts
+  test/        test helpers (fake YouTube API)
   db/          schema.ts (Dexie, v0.2)
   features/
     onboarding/

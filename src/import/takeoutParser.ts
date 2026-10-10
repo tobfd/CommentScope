@@ -1,6 +1,6 @@
 import Papa from 'papaparse'
 import { parseCommentText } from './commentText'
-import type { Comment, CommentKind } from './types'
+import type { Comment, CommentKind } from '../model/types'
 import { readUpload, type CsvFile, type ZipInput } from './zipReader'
 
 /** Canonical column keys, independent of the export language. */
@@ -37,7 +37,7 @@ export const COLUMN_ALIASES: Record<ColumnKey, readonly string[]> = {
 const REQUIRED_COLUMNS: readonly ColumnKey[] = ['id', 'createdAt', 'text']
 
 function normalizeHeader(header: string): string {
-  return header.replace(/^﻿/, '').trim().normalize('NFC').toLowerCase()
+  return header.replace(/^\uFEFF/, '').trim().normalize('NFC').toLowerCase()
 }
 
 const HEADER_LOOKUP: ReadonlyMap<string, ColumnKey> = new Map(
@@ -144,7 +144,7 @@ type FileOutcome =
   | { kind: 'used'; rows: { record: number; outcome: RowOutcome }[]; warnings: ParseWarning[] }
 
 function parseFile(file: CsvFile): FileOutcome {
-  const content = file.content.replace(/^﻿/, '')
+  const content = file.content.replace(/^\uFEFF/, '')
   // Header mapping is done manually (not `header: true`) so unknown and missing columns are explicit.
   const parsed = Papa.parse<string[]>(content, {
     header: false,

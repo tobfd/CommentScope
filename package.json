@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:real": "tsx scripts/checkRealExport.ts"
+    "check:real": "tsx scripts/checkRealExport.ts",
+    "check:api": "tsx scripts/checkApi.ts"
   },
   "dependencies": {
     "jszip": "^3.10.2",

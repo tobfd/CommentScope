@@ -1,6 +1,6 @@
-import type { TextSegment } from './types'
+import type { TextSegment } from '../model/types'
 
-const ZERO_WIDTH_SPACE = /​/g
+const ZERO_WIDTH_SPACE = /\u200B/g
 
 export type ParsedCommentText = {
   text: string

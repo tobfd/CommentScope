@@ -20,6 +20,8 @@ Read-only, local-first web app that analyzes your own YouTube comments from a Go
 - `npm test`: Vitest
 - `npm run build`: type-check + production build
 - `npm run lint`: lint
+- `npm run check:real`: parse the real export in `data/`, print aggregates only
+- `npm run check:api`: real enrichment run with the key from `.env.local` (~25 quota units), aggregates only
 
 ## Test data
 - `fixtures/sample-takeout.zip`: synthetic, same format as a real export; covers all edge cases (split CSVs with different columns, replies to replies, post/playlist comments, all text segment types, quotes and newlines). Use it in unit tests.

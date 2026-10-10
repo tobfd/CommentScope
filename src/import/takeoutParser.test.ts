@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import Papa from 'papaparse'
 import { describe, expect, it } from 'vitest'
 import { normalizeTimestamp, parseTakeout, parseTakeoutCsvFiles } from './takeoutParser'
-import type { Comment } from './types'
+import type { Comment } from '../model/types'
 
 const fixture = readFileSync(resolve(process.cwd(), 'fixtures/sample-takeout.zip'))
 
@@ -227,7 +227,7 @@ describe('parseTakeoutCsvFiles', () => {
 
   it('tolerates a UTF-8 BOM, extra unknown columns and CRLF line endings', () => {
     const content =
-      '﻿' +
+      '\uFEFF' +
       csv([...DE_HEADERS, 'Neue Spalte'], [[...deRow({ id: 'B1', videoId: 'v' }), 'extra']]).replace(
         /\n/g,
         '\r\n',
