@@ -1,15 +1,16 @@
-import { Check, Lock } from 'lucide-react'
+import { ArrowLeft, Check, Lock } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { enrichComments, isApiSupported } from '../../api/enrich'
 import { testApiKey } from '../../api/testKey'
 import { BATCH_SIZE, createYouTubeClient } from '../../api/youtubeClient'
 import { Logo } from '../../components/Logo'
+import { Button } from '../../components/ui'
 import { cx } from '../../lib/cx'
 import { parseTakeout } from '../../import/takeoutParser'
 import { clearStoredKey, initialKey, loadStoredKey, storeKey } from '../../lib/apiKey'
 import { API_ERROR_MESSAGE } from '../../lib/labels'
 import type { Dataset } from '../../model/dataset'
-import type { Comment } from '../../model/types'
+import type { Comment, Video } from '../../model/types'
 import { EnrichStep, type RunState } from './EnrichStep'
 import { KeyStep, type KeyTestState } from './KeyStep'
 import { UploadStep, type ParsedUpload } from './UploadStep'
@@ -22,7 +23,13 @@ function estimateQuota(comments: readonly Comment[]): number {
   return [supported.length, topLevel.length, videos.size].reduce((sum, n) => sum + Math.ceil(n / BATCH_SIZE), 0)
 }
 
-export function Onboarding({ onDone }: { onDone: (dataset: Dataset) => void }) {
+type Props = {
+  onDone: (dataset: Dataset) => void
+  /** Set when data already exists: the user can go back to it without importing. */
+  onCancel?: () => void
+}
+
+export function Onboarding({ onDone, onCancel }: Props) {
   const [parsed, setParsed] = useState<ParsedUpload>()
   const [parsing, setParsing] = useState(false)
   const [uploadError, setUploadError] = useState<string>()
@@ -113,37 +120,34 @@ export function Onboarding({ onDone }: { onDone: (dataset: Dataset) => void }) {
       return
     }
     storeKey(key)
-    onDone({
-      fileName: parsed.fileName,
-      parse: parsed.result,
-      comments: result.comments,
-      videos: result.videos,
-      quotaUsed: totalQuota,
-      enriched: true,
-    })
+    finish(result.comments, result.videos, totalQuota, true)
   }
 
   function handleContinuePartial() {
     if (!parsed || run.kind !== 'failed') return
-    onDone({
-      fileName: parsed.fileName,
-      parse: parsed.result,
-      comments: run.result.comments,
-      videos: run.result.videos,
-      quotaUsed,
-      enriched: true,
-    })
+    finish(run.result.comments, run.result.videos, quotaUsed, true)
   }
 
   function handleSkip() {
     if (!parsed) return
+    finish(parsed.result.comments, new Map(), quotaUsed, false)
+  }
+
+  function finish(comments: Comment[], videos: Map<string, Video>, quota: number, enriched: boolean) {
+    if (!parsed) return
+    const now = new Date().toISOString()
     onDone({
-      fileName: parsed.fileName,
-      parse: parsed.result,
-      comments: parsed.result.comments,
-      videos: new Map(),
-      quotaUsed,
-      enriched: false,
+      meta: {
+        fileName: parsed.fileName,
+        importedAt: now,
+        lastFetchedAt: enriched ? now : undefined,
+        quotaUsed: quota,
+        enriched,
+        channelId: parsed.result.channelId,
+        parseWarnings: parsed.result.warnings.length,
+      },
+      comments,
+      videos,
     })
   }
 
@@ -152,7 +156,15 @@ export function Onboarding({ onDone }: { onDone: (dataset: Dataset) => void }) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
       <header className="mb-10">
-        <Logo />
+        <div className="flex items-center justify-between gap-3">
+          <Logo />
+          {onCancel && (
+            <Button variant="ghost" onClick={onCancel} disabled={running}>
+              <ArrowLeft className="size-4" aria-hidden />
+              Zurück zu meinen Daten
+            </Button>
+          )}
+        </div>
         <h1 className="mt-6 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           Wie kommen deine YouTube-Kommentare an?
         </h1>
