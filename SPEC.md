@@ -1,0 +1,255 @@
+# CommentScope — Spec
+
+> Working title. A read-only, local-first web app: upload the Google Takeout ZIP of **one** YouTube account and get a searchable, sortable dashboard of your own comments, enriched with live like counts from the YouTube Data API.
+
+## 1. Problem
+
+Google's "My Activity → YouTube comments" page is the only built-in overview of your own comments, and it is close to useless:
+
+- no like counts, no creator hearts
+- only the time of day in the list; the full date and full text are hidden behind "Details"
+- no sorting, no filtering, no search
+- unusable beyond a handful of comments
+
+## 2. Goals / Non-goals
+
+**Goals**
+- Import all own comments from **one Takeout ZIP** (one account per import)
+- Enrich them with current like count, reply count, video title, channel, thumbnail
+- Sort by likes (primary use case), date, length, etc.
+- Filter, search, and see aggregate stats
+- Everything runs locally in the browser; no data leaves the machine except API calls to Google
+
+**Non-goals**
+- No multi-account support (one ZIP = one dataset; a new upload replaces or merges into it)
+- No writing, editing or deleting comments
+- No OAuth / Google login
+- No scraping of myactivity.google.com or youtube.com
+- No server-side backend
+
+## 3. Data sources
+
+### 3.1 Google Takeout (base data) — VERIFIED against a real export (Oct 2026)
+
+**How to export:** takeout.google.com → deselect all → select "YouTube und YouTube Music" → content options: only "Kommentare" → format CSV → export as ZIP.
+
+**ZIP layout (German export):**
+```
+Takeout/YouTube und YouTube Music/Kommentare/Kommentare.csv
+Takeout/YouTube und YouTube Music/Kommentare/Kommentare(1).csv
+```
+- Comments are **split across multiple CSV files** (`Kommentare.csv`, `Kommentare(1).csv`, …), chunked by time (older comments in one file, newer in another). Read **every** `*.csv` inside the comments folder.
+- Folder and file names are **localized** (German here). Don't hardcode them: find CSVs by their header row instead.
+- Large exports can be split into several ZIPs (`takeout-…-1-001.zip`, `-002.zip`). v1: one ZIP is enough; later accept multiple files in one upload.
+- Encoding: UTF-8, **no BOM**, standard CSV quoting (`""` escapes), text may contain newlines.
+
+**Columns (German header names, real):**
+
+| German header | Meaning | Notes |
+|---|---|---|
+| `Kommentar-ID` | comment ID | replies are `<topLevelId>.<replyId>` |
+| `Kanal-ID` | your own channel ID | same in every row |
+| `Zeitstempel der Erstellung des Kommentars` | created at | ISO 8601 UTC with microseconds, e.g. `2026-10-09T13:13:16.407418+00:00` (fraction length varies) |
+| `Preis` | Super Thanks price | always `0` in practice |
+| `Übergeordnete Kommentar-ID` | parent comment ID | empty for top-level; **can itself be a reply ID** (reply to a reply) |
+| `Playlist-ID` | playlist ID | **only present in some files**; set for comments on YouTube Music albums/playlists |
+| `Beitrags-ID` | community post ID | set for comments on community posts |
+| `Video-ID` | video ID | empty for post/playlist comments |
+| `Kommentartext` | comment text | see below |
+| `Kommentar-ID der obersten Ebene` | top-level comment ID | only set for replies; equals the part before the `.` in the reply ID |
+
+**Column sets differ between files** (one file had no `Playlist-ID` column). Always map by header name, never by position.
+
+English exports presumably use English headers (`Comment ID`, `Channel ID`, `Comment create timestamp`, `Price`, `Parent comment ID`, `Playlist ID`, `Post ID`, `Video ID`, `Comment text`, `Top-level comment ID`). **Unverified**: support them through an alias map so adding a language means one more entry.
+
+**`Kommentartext` format:** a comma-separated list of JSON objects **without** surrounding brackets, so it is not valid JSON on its own. Parse with `JSON.parse('[' + raw + ']')`.
+
+Segment types seen in real data:
+```jsonc
+{"text":"plain text"}
+{"text":"@handle","mention":{"externalChannelId":"UC…"}}
+{"text":"127.0.0.1","link":{"linkUrl":"http://127.0.0.1/"}}
+{"text":"some title","videoLink":{"externalVideoId":"…"}}
+{"text":"#tag","hashtag":{"hashtag":"tag"}}
+{"text":"","emoji":{"customEmojiUrl":"https://yt3.googleusercontent.com/…"}}
+{"text":"​"}   // zero-width space, strip it
+```
+Flatten to plain text by concatenating `text` (strip `​`). Optionally keep segments to render mentions/links/hashtags as rich text. If parsing fails, fall back to the raw string. Never crash the import over one row.
+
+**Reference numbers from the real export:** 329 comments, 55 replies (12 of them replies to replies), 290 distinct videos, 8 community-post comments, 1 playlist comment, May 2023 → Oct 2026.
+
+### 3.2 YouTube Data API v3 (enrichment, API key only)
+
+| Call | Purpose | Batch | Quota |
+|---|---|---|---|
+| `comments.list?part=snippet&id=…` | `likeCount`, `publishedAt`, `updatedAt`, `textDisplay` for top-level comments **and** replies (use the full reply ID) | 50 IDs | 1 / call |
+| `commentThreads.list?part=snippet&id=…` | `totalReplyCount` for top-level comments | 50 IDs | 1 / call |
+| `videos.list?part=snippet,statistics&id=…` | video title, channel name, thumbnail, views | 50 IDs | 1 / call |
+
+Real export: 329 comments + 290 videos ≈ 7 + 6 + 6 = **~20 quota units** per full refresh, against a 10,000/day default quota.
+
+Implementation notes:
+- IDs missing from a response mean the comment or video is deleted, private or held for review → status `unavailable`. That's not an error.
+- Handle `403 quotaExceeded`, `400 keyInvalid` and network errors with clear messages; retry with backoff only on 5xx and network errors.
+- Requests go directly from the browser to `https://www.googleapis.com/youtube/v3/…?key=…` (CORS is supported).
+
+### 3.3 Known limitations (show these honestly in the UI)
+- **Creator hearts and pinned status are not exposed by the official API.** Out of scope.
+- **Community-post and playlist comments:** whether `comments.list?id=` returns them is untested. Try it; if nothing comes back, mark them `unsupported` (text and date only, no likes).
+- Takeout is a snapshot: new comments need a new export. Likes can be refreshed anytime via the API.
+
+## 4. Features
+
+### MVP (v0.1)
+- Onboarding: short Takeout how-to, drop zone for the **ZIP** (also accept a single CSV), API key field with a "Test key" button (one cheap `videos.list` call)
+- Parser per 3.1, fully unit-tested against `fixtures/sample-takeout.zip`
+- Enrichment run with progress bar, batching (50), quota counter
+- Comment list: thumbnail, text (truncated, expandable), likes, reply count, video title, channel, date (local time, full date), type badge (comment / reply / post / playlist), status
+- Sort by likes (default, desc), date, replies, text length
+- Full-text search
+- Click → open on YouTube: video comment `https://www.youtube.com/watch?v={videoId}&lc={commentId}`, post comment `https://www.youtube.com/post/{postId}?lc={commentId}`
+
+### v0.2
+- Persist everything in IndexedDB → no re-import or re-fetch on reload; "Reset data" button
+- Filters: date range, min/max likes, type, status, channel
+- Stats tab:
+  - total comments, total likes, avg and median likes
+  - hit rate (share of comments with ≥1 like)
+  - top 10 comments
+  - comments and likes per month (charts)
+  - top channels by comment count and by likes received
+  - avg likes by weekday and hour of day
+- "By video" view (grouped)
+- Export enriched data as CSV/JSON
+
+### v0.3
+- "Refresh likes" re-fetches existing IDs only
+- Like history: each refresh stores a snapshot → "+N since last refresh", sparkline per comment
+- Re-upload of a newer Takeout merges by comment ID (no duplicates, keeps history)
+
+### Ideas (later)
+- Word stats (most used words), comment length vs likes
+- Self-host as a static container on the home server (Dockge)
+
+## 5. UI layout
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ CommentScope                         [↻ Refresh likes]  [⚙]     │
+├──────────────────────────────────────────────────────────────────┤
+│ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐                      │
+│ │  329   │ │ 1,234  │ │  3.8   │ │ 41 %   │   stat cards          │
+│ │comments│ │ likes  │ │avg like│ │hit rate│                      │
+│ └────────┘ └────────┘ └────────┘ └────────┘                      │
+├───────────────┬──────────────────────────────────────────────────┤
+│ Filters       │ search…                        Sort: Likes ▼      │
+│ type ▾        │ ┌──────────────────────────────────────────────┐ │
+│ date range    │ │ [thumb] "Best decision ever made…"   👍 120   │ │
+│ min likes     │ │         Video title · Channel · 09.10.2026   │ │
+│ channel ▾     │ ├──────────────────────────────────────────────┤ │
+│ status ▾      │ │ [thumb] "Coole News aber hattet…"    👍 87    │ │
+│               │ └──────────────────────────────────────────────┘ │
+├───────────────┴──────────────────────────────────────────────────┤
+│ Tabs: [Comments] [Stats] [By video]                               │
+└──────────────────────────────────────────────────────────────────┘
+```
+Dark mode by default, responsive (usable on a phone), German UI labels are fine. Keep code and docs in English.
+
+## 6. Architecture
+
+- **Stack:** Vite + React + TypeScript (strict)
+- **Table/list:** TanStack Table (+ TanStack Virtual if needed; 329 rows don't need virtualization yet)
+- **Charts:** Recharts
+- **Parsing:** Papa Parse (CSV), JSZip (ZIP)
+- **Storage:** IndexedDB via Dexie (v0.2)
+- **Styling:** Tailwind CSS
+- **Tests:** Vitest
+- **Hosting:** static build; run locally with `npm run dev`, later GitHub Pages or a container on the home server
+
+```
+Takeout ZIP ──► zipReader ──► takeoutParser ──► Comment[] ──► store (IndexedDB)
+                                                    │
+                              YouTube Data API ◄────┘ batched enrichment
+                                                    │
+                                                    ▼
+                                   list / stats / by-video views
+```
+
+### Data model
+
+```ts
+type CommentKind = 'video' | 'reply' | 'post' | 'playlist';
+
+type TextSegment =
+  | { type: 'text'; text: string }
+  | { type: 'mention'; text: string; channelId: string }
+  | { type: 'link'; text: string; url: string }
+  | { type: 'videoLink'; text: string; videoId: string }
+  | { type: 'hashtag'; text: string; tag: string }
+  | { type: 'emoji'; url: string };
+
+type Comment = {
+  id: string;
+  kind: CommentKind;
+  videoId?: string;
+  postId?: string;
+  playlistId?: string;
+  parentId?: string;
+  topLevelId?: string;
+  createdAt: string;        // ISO, UTC
+  text: string;             // flattened
+  segments: TextSegment[];
+  // enrichment
+  likeCount?: number;
+  replyCount?: number;      // top-level only
+  updatedAt?: string;
+  status: 'pending' | 'ok' | 'unavailable' | 'unsupported' | 'error';
+  lastFetchedAt?: string;
+};
+
+type Video = {
+  id: string;
+  title: string;
+  channelId: string;
+  channelTitle: string;
+  thumbnailUrl: string;
+  viewCount?: number;
+};
+
+type LikeSnapshot = { commentId: string; at: string; likeCount: number }; // v0.3
+```
+
+### Project structure
+
+```
+src/
+  import/      zipReader.ts, takeoutParser.ts, commentText.ts (+ *.test.ts)
+  api/         youtubeClient.ts (batching, errors, quota counter)
+  db/          schema.ts (Dexie, v0.2)
+  features/
+    onboarding/
+    comments/
+    stats/
+    byVideo/
+  lib/         format.ts, dates.ts
+fixtures/      sample-takeout.zip (synthetic, real format)
+data/          your real Takeout ZIP (gitignored)
+```
+
+## 7. Security / privacy
+- API key only in the browser (`localStorage`), never committed
+- Restrict the key in Google Cloud Console to **YouTube Data API v3** (and to the HTTP referrer if hosted)
+- No analytics, no third-party requests besides Google APIs and the thumbnail CDN
+- `data/` and any real export are gitignored
+
+## 8. Setup prerequisites
+1. Node.js LTS and Git installed
+2. Google Cloud project → enable "YouTube Data API v3" → create API key
+3. Real Takeout ZIP in `data/` (for manual testing), synthetic fixture in `fixtures/` (for automated tests)
+
+## 9. Milestones
+1. Scaffold (Vite + React + TS + Tailwind + Vitest), parser + unit tests against the fixture, quick check against the real ZIP in `data/` (expect 329 comments)
+2. YouTube API client + enrichment run
+3. Onboarding + comment list with sort/search → **MVP done**
+4. IndexedDB persistence, filters, stats, by-video, export
+5. Like refresh + history + merge on re-import
