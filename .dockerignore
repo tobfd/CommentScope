@@ -1,0 +1,22 @@
+# Dependencies and build output are recreated inside the image.
+node_modules
+dist
+dist-ssr
+
+# Never ship real exports or secrets.
+data/
+.env*
+*.local
+
+# Repository and editor files
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+.claude
+*.log
+
+# Docker files themselves
+Dockerfile
+.dockerignore

@@ -180,7 +180,7 @@ Dark mode by default, responsive (usable on a phone), German UI labels are fine.
 - **Storage:** IndexedDB via Dexie (v0.2)
 - **Styling:** Tailwind CSS
 - **Tests:** Vitest
-- **Hosting:** static build; run locally with `npm run dev`, later GitHub Pages or a container on the home server
+- **Hosting:** static build served by nginx in a Docker image (`Dockerfile`, `nginx/`: non-root, port 8080, strict CSP, cache headers), deployed on the owner's Dokploy; `npm run dev` for local development
 
 ```
 Takeout ZIP ──► zipReader ──► takeoutParser ──► Comment[] ──► store (IndexedDB)
