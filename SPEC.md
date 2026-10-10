@@ -125,9 +125,11 @@ Implementation notes:
   - top 10 comments
   - comments and likes per month (charts)
   - top channels by comment count and by likes received
-  - avg likes by weekday and hour of day
+  - avg likes by weekday and hour of day (local time). Every bar shows its sample size n; buckets with n < 5 are hatched and labeled as not meaningful, and a Ø/median toggle keeps a single viral comment from dominating
 - "By video" view (grouped)
-- Export enriched data as CSV/JSON
+- Export enriched data as CSV/JSON, always the current selection (filters + search). CSV targets German Excel: UTF-8 BOM, semicolon delimiter, CRLF, and cells starting with = + - @ get a leading `'` (formula guard). JSON keeps raw comments incl. segments, the joined video, filters and import metadata
+- Filters and search apply to all tabs; stat cards reflect the selection. The active tab lives in the URL hash
+- Bundle: Recharts (stats tab), JSZip/Papa Parse (import) and the export module are loaded on demand
 
 ### v0.3
 - "Refresh likes" re-fetches existing IDs only
@@ -234,10 +236,11 @@ src/
   import/      zipReader.ts, takeoutParser.ts, commentText.ts (+ *.test.ts)
   api/         youtubeClient.ts (batching, errors, quota counter), enrich.ts
   test/        test helpers (fake YouTube API)
-  db/          schema.ts (Dexie, v0.2)
+  db/          schema.ts (Dexie, versioned), repository.ts (+ tests on fake-indexeddb)
   features/
     onboarding/
-    comments/
+    dashboard/   app shell: header/menu, tabs, export
+    comments/    list, filters, toolbar
     stats/
     byVideo/
   lib/         format.ts, dates.ts

@@ -2,7 +2,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { clearAll, loadDataset, openDb, saveDataset } from './db/repository'
 import type { CommentScopeDb } from './db/schema'
-import { CommentsView } from './features/comments/CommentsView'
+import { Dashboard } from './features/dashboard/Dashboard'
 import { Onboarding } from './features/onboarding/Onboarding'
 import type { Dataset } from './model/dataset'
 
@@ -78,7 +78,7 @@ function App() {
         />
       )}
       {view.kind === 'list' && (
-        <CommentsView
+        <Dashboard
           // A new import starts with fresh filters, search and sort.
           key={view.dataset.meta.importedAt}
           dataset={view.dataset}
