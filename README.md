@@ -104,3 +104,7 @@ Create an Application from this Git repository, set the build type to **Dockerfi
 ## Tech stack
 
 Vite, React, TypeScript (strict), Tailwind CSS, Dexie (IndexedDB), Recharts, JSZip, Papa Parse, Vitest. See `SPEC.md` for the full specification.
+
+## License
+
+[MIT](LICENSE). The legal pages (`impressum.html`, `datenschutz.html`) contain the operator's personal details; replace them if you host your own instance.
